@@ -290,7 +290,7 @@ async function pciAdminLoadUsers(){
  '<button class="btn secondary" onclick="pciAdminSetStatus(\''+id+'\',\''+(u.is_suspended?"unsuspend":"suspend")+'\')">'+(u.is_suspended?"Levantar suspensión":"Suspender")+'</button>'+
  '<button class="btn danger" onclick="pciAdminSetStatus(\''+id+'\',\''+(u.is_banned?"unban":"ban")+'\')">'+(u.is_banned?"Restaurar cuenta":"Expulsar")+'</button>'+
  '<button class="btn secondary" onclick="pciAdminSetStatus(\''+id+'\',\''+(u.verified?"unverify":"verify")+'\')">'+(u.verified?"Quitar verificación":"Verificar")+'</button>'+
- '<button class="btn danger" onclick="pciAdminDeleteUser(\''+id+'\')">Eliminar cuenta</button></div>')+'</td></tr>';
+ '<button class="btn danger" onclick="pciAdminDeleteUser(\''+id+'\')">Retirar de plataforma</button></div>')+'</td></tr>';
  }).join("")+'</tbody></table></div>';
 }
 function pciAdminFilterUsers(){const q=($("pciAdminUserSearch")?.value||"").trim().toLowerCase();document.querySelectorAll("#pciAdminUsersTable tbody tr").forEach(tr=>tr.style.display=tr.dataset.search.includes(q)?"":"none");}
@@ -303,7 +303,7 @@ async function pciAdminSetStatus(id,action){
  if(r.error){msg("No se pudo aplicar la medida: "+r.error.message);return;}msg("Estado de la cuenta actualizado.");await pciAdminLoadUsers();await pciAdminOverview();
 }
 async function pciAdminSetRole(id,role){if(!admin)return;if(!confirm("¿Confirmas el cambio de permisos?"))return;const r=await sb.rpc("platform_admin_set_user_role",{p_target:id,p_role:role});if(r.error){msg("No se pudo cambiar el rol: "+r.error.message);return;}msg("Permisos actualizados.");await pciAdminLoadModerators();}
-async function pciAdminDeleteUser(id){if(!admin||!id)return;if(!confirm("Esta acción elimina definitivamente la cuenta y sus datos asociados de Plataforma Cristiana. ¿Continuar?"))return;const r=await sb.rpc("platform_admin_delete_user",{p_target:id});if(r.error){msg("No se pudo eliminar: "+r.error.message);return;}msg("Cuenta eliminada.");await pciAdminLoadUsers();await pciAdminOverview();}
+async function pciAdminDeleteUser(id){if(!admin||!id)return;if(!confirm("Esta acción retira el perfil y el acceso a Plataforma Cristiana. No elimina ni modifica cuentas de otros servicios. ¿Continuar?"))return;const r=await sb.rpc("platform_admin_delete_user",{p_target:id});if(r.error){msg("No se pudo eliminar: "+r.error.message);return;}msg("Cuenta retirada de Plataforma Cristiana.");await pciAdminLoadUsers();await pciAdminOverview();}
 async function pciAdminLoadModerators(){
  if(!admin)return;const panel=$("pciAdminPanel"),r=await sb.rpc("platform_admin_list_users");if(r.error){panel.textContent="No se pudo cargar el equipo de moderación.";return;}
  const team=(r.data||[]).filter(x=>x.role==="moderator");
@@ -327,7 +327,7 @@ async function pciAdminLoadSessions(){
  panel.innerHTML='<div class="section-head"><div><h3>Sesiones y actividad</h3><p>'+online+' activas en los últimos 5 minutos · '+rows.length+' registros.</p></div><button class="btn secondary" onclick="pciAdminLoadSessions()">Actualizar</button></div>'+rows.map(x=>'<article class="admin-item"><strong>'+esc(by[x.user_id]?.display_name||by[x.user_id]?.username||"Usuario")+'</strong><p>'+esc(x.session_label||"Dispositivo")+' · '+(x.is_active&&Date.now()-new Date(x.last_seen_at).getTime()<300000?"Activo recientemente":"Inactivo")+'</p><small>'+esc(x.device_info||"")+' · '+esc(new Date(x.last_seen_at).toLocaleString("es-ES"))+'</small>'+(x.is_active?'<button class="btn secondary" onclick="pciAdminEndSession(\''+esc(x.id)+'\')">Marcar desconectada</button>':"")+'</article>').join("")||"<p>Aún no hay sesiones. Se registrarán desde los próximos accesos.</p>";
 }
 async function pciAdminEndSession(id){if(!admin)return;const r=await sb.from("platform_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString()}).eq("id",id);if(r.error){msg("No se pudo actualizar la sesión.");return;}await pciAdminLoadSessions();}
-async function pciCloseSession(){try{const key=sessionStorage.getItem("pci_session_key");if(key)await sb.from("platform_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString()}).eq("session_key",key);}catch(_){}}
+async function pciCloseSession(){try{const key=sessionStorage.getItem("pci_session_key");if(key){await sb.from("platform_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString()}).eq("session_key",key);sessionStorage.removeItem("pci_session_key");}}catch(_){}}
 setInterval(()=>{if(!document.hidden&&user)pciTrackSession();},60000);
 async function pciTrackSession(){
  if(!user)return;try{let key=sessionStorage.getItem("pci_session_key");if(!key){key=crypto.randomUUID();sessionStorage.setItem("pci_session_key",key);}
@@ -351,13 +351,16 @@ document.addEventListener("keydown",e=>{
  if(navHistory.length)goBack();
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;e.preventDefault();show(b.dataset.view);});$("topLogin").onclick=()=>{if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await pciCloseSession();await sb.auth.signOut();user=null;admin=false;navHistory=[];authUI();show("news",false);msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
-sb.auth.getSession().then(async r=>{user=r.data.session?.user||null;await checkAdmin();authUI();if(user)pciTrackSession();});sb.auth.onAuthStateChange((_e,s)=>{setTimeout(async()=>{user=s?.user||null;await checkAdmin();authUI();if(user)pciTrackSession();},0);});load();sb.channel("pc-news-live").on("postgres_changes",{event:"*",schema:"public",table:"platform_news"},load).subscribe();setInterval(()=>{if(!document.hidden)load();},60000);
+sb.auth.getSession().then(async r=>{user=r.data.session?.user||null;await checkAdmin();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}});sb.auth.onAuthStateChange((_e,s)=>{setTimeout(async()=>{user=s?.user||null;await checkAdmin();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}else{pciAccountRestricted=null;}},0);});load();sb.channel("pc-news-live").on("postgres_changes",{event:"*",schema:"public",table:"platform_news"},load).subscribe();setInterval(()=>{if(!document.hidden)load();},60000);
 </script>
 <script>
 let pciPendingView="home",pciSelectedChat=null,pciScanStream=null;
 const pciEsc=v=>String(v??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 function pciCard(title,body,meta=""){return '<article class="card" style="margin:10px 0"><div class="meta">'+pciEsc(meta)+'</div><h3>'+pciEsc(title)+'</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+pciEsc(body)+'</p></article>'}
-function pciNeedUser(v){if(!user){pciPendingView=v;$("loginModal").classList.add("show");return false;}return true;}
+let pciAccountRestricted=null,pciAccountRestrictionReason="";
+async function pciEnsurePlatformProfile(){if(!user)return;const r=await sb.from("platform_profiles").upsert({user_id:user.id},{onConflict:"user_id"});if(r.error)console.warn("Platform profile:",r.error.message);}
+async function pciLoadAccountStatus(){if(!user){pciAccountRestricted=null;return false;}const r=await sb.from("platform_profiles").select("is_blocked,is_banned,is_suspended,suspended_until,admin_reason").eq("user_id",user.id).maybeSingle();if(r.error){pciAccountRestricted=null;console.warn("Account status:",r.error.message);return false;}const p=r.data||{};pciAccountRestricted=!!(p.is_blocked||p.is_banned||(p.is_suspended&&(!p.suspended_until||new Date(p.suspended_until)>new Date())));pciAccountRestrictionReason=p.admin_reason||"El acceso a esta cuenta está restringido.";return !pciAccountRestricted;}
+function pciNeedUser(v){if(!user){pciPendingView=v;$("loginModal").classList.add("show");return false;}if(pciAccountRestricted===null){pciPendingView=v;pciEnsurePlatformProfile().then(pciLoadAccountStatus).then(ok=>{if(ok)show(v,false);else msg(pciAccountRestrictionReason||"No se pudo verificar el acceso.");});return false;}if(pciAccountRestricted){msg(pciAccountRestrictionReason||"Esta cuenta tiene el acceso restringido.");return false;}return true;}
 function show(v,push=true){
  const publicViews=["news","important","normal","videos","tools"];
  const protectedViews=["home","stories","people","chats","groups","saved","communities","events","discover","market","jobs","services","coupons","ai","scanner","notes","security","privacy","reputation","stats","profile","settings","admin"];
@@ -391,14 +394,17 @@ function authUI(){
 async function login(){
  const r=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
  if(r.error){$("error").textContent="No se pudo iniciar sesión. Revisa los datos.";return;}
- user=r.data.user;await checkAdmin();$("loginModal").classList.remove("show");$("error").textContent="";authUI();show(pciPendingView);
+ user=r.data.user;await pciEnsurePlatformProfile();await checkAdmin();const allowed=await pciLoadAccountStatus();
+ if(!allowed){await sb.auth.signOut();user=null;admin=false;$("error").textContent="Esta cuenta tiene el acceso restringido en Plataforma Cristiana Internacional.";authUI();return;}
+ $("loginModal").classList.remove("show");$("error").textContent="";authUI();
+ const requested=pciPendingView||"home";if(requested==="admin"&&!admin){msg("Esta cuenta no tiene permisos de administrador.");show("home");}else show(requested);
 }
 async function pciSignup(){
  const email=$("email").value.trim(),password=$("password").value;
  if(!email||password.length<8){$("error").textContent="Escribe un correo y una contraseña de al menos 8 caracteres.";return;}
  const r=await sb.auth.signUp({email,password});
  if(r.error){$("error").textContent="No se pudo crear la cuenta: "+r.error.message;return;}
- if(r.data.session){user=r.data.user;await checkAdmin();authUI();$("loginModal").classList.remove("show");show("home");}
+ if(r.data.session){user=r.data.user;await pciEnsurePlatformProfile();await checkAdmin();await pciLoadAccountStatus();authUI();$("loginModal").classList.remove("show");show("home");}
  else $("error").textContent="Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.";
 }
 async function pciLoadView(v){
