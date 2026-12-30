@@ -998,11 +998,15 @@ function initials(name) {
 }
 
 function isAdmin() {
- return !!currentUser &&
-  (currentUser.id === ADMIN_UID ||
-   currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+ return !!currentUser && (
+  currentUser.id === ADMIN_UID ||
+  currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase() ||
+  ["admin","super_admin"].includes(String(currentProfile?.role || "").toLowerCase())
+ );
 }
-function isModerator() { return !!currentUser && (isAdmin() || currentProfile?.role === "moderator"); }
+function isModerator() {
+ return !!currentUser && (isAdmin() || String(currentProfile?.role || "").toLowerCase() === "moderator");
+}
 function canOpenAdmin() { return isAdmin() || isModerator(); }
 
 function internalEmail(username) {
