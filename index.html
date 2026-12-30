@@ -543,7 +543,7 @@ document.addEventListener("keydown",e=>{
  if($("sidebar").classList.contains("open")){$("sidebar").classList.remove("open");return;}
  if(navHistory.length)goBack();
 });
-document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;e.preventDefault();show(b.dataset.view);});$("topLogin").onclick=()=>{if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await pciCloseSession();await sb.auth.signOut();user=null;admin=false;moderator=false;navHistory=[];authUI();show("news",false);msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;e.preventDefault();show(b.dataset.view);});$("topLogin").onclick=()=>{if(admin){show("admin");}else if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await pciCloseSession();await sb.auth.signOut();user=null;admin=false;moderator=false;navHistory=[];authUI();show("news",false);msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
 sb.auth.getSession().then(async r=>{user=r.data.session?.user||null;await checkAdmin();await pciTrackVisit();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}});sb.auth.onAuthStateChange((_e,s)=>{setTimeout(async()=>{user=s?.user||null;await checkAdmin();await pciTrackVisit();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}else{pciAccountRestricted=null;}},0);});load();sb.channel("pc-news-live").on("postgres_changes",{event:"*",schema:"public",table:"platform_news"},load).subscribe();setInterval(()=>{if(!document.hidden)load();},60000);
 </script>
 <script>
@@ -585,7 +585,9 @@ function goHome(){navHistory.length=0;show("news",false);const back=$("backBtn")
 
 function authUI(){
  $("logout").classList.toggle("hidden",!user);$("topLogout").classList.toggle("hidden",!user);
- $("topLogin").textContent=admin?"Administrador":user?"Mi cuenta":"Acceder";
+ $("adminNavGroup").classList.toggle("hidden",!admin);$("adminNavButton").classList.toggle("hidden",!admin);
+ $("adminNavButton").setAttribute("aria-hidden",String(!admin));$("adminNavButton").tabIndex=admin?0:-1;
+ $("topLogin").textContent=admin?"Panel administrador":user?"Mi cuenta":"Acceder";
 }
 async function login(){
  const r=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
