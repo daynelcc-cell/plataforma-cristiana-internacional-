@@ -41,6 +41,15 @@ body{background:radial-gradient(ellipse at 75% -15%,rgba(35,83,133,.18),transpar
  .modal{z-index:80}.toast{z-index:90}
 }
 @media(max-width:380px){.topbar strong{max-width:130px;font-size:11px}.topbar .btn{font-size:11px;padding:9px}.mobile-tabs button{font-size:8px}.mobile-tabs button i{font-size:16px}}
+
+/* Sidebar layout fix: keep account actions in a fixed footer area */
+.sidebar{display:flex;flex-direction:column;overflow:hidden;height:100vh;height:100dvh;min-height:0}
+.sidebar>.nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:12px}
+.sidebar>.sidebar-bottom{flex:0 0 auto;margin-top:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));position:relative;z-index:3;background:linear-gradient(180deg,#101b2e 0%,#101b2e 100%);border-top:1px solid #d8b15d33}
+.sidebar>.sidebar-bottom #logout{display:block;width:100%;min-height:54px}
+.sidebar>.sidebar-bottom #logout.hidden{display:none!important}
+@media(max-width:800px){.sidebar{height:100dvh;max-height:100dvh;padding-bottom:0}.sidebar>.nav{scrollbar-width:thin}.sidebar>.sidebar-bottom{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><i class="fa-solid fa-cross"></i><div><strong>PLATAFORMA CRISTIANA INTERNACIONAL</strong><small>NOTICIAS · FE · MISIÓN</small></div></div><nav class="nav"><div class="nav-label">PLATAFORMA</div>
 <button data-view="home"><i class="fa-solid fa-house"></i> Muro social</button>
