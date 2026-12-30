@@ -230,14 +230,20 @@ const $=id=>document.getElementById(id);let user=null,admin=false,moderator=fals
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2800);}
 async function checkAdmin(){if(!user){admin=false;moderator=false;return;}const r=await sb.rpc("is_admin");admin=!r.error&&r.data===true;moderator=false;if(!admin){const p=await sb.from("platform_profiles").select("role").eq("user_id",user.id).maybeSingle();moderator=!p.error&&p.data?.role==="moderator";}}
-function authUI(){$("logout").classList.toggle("hidden",!admin);$("topLogout").classList.toggle("hidden",!admin);$("topLogin").textContent=admin?"Panel administrador":"Administrador";}
+function authUI(){$("logout").classList.toggle("hidden",!user);$("topLogout").classList.toggle("hidden",!user);$("topLogin").textContent=admin?"Panel administrador":moderator?"Moderación":user?"Mi cuenta":"Acceder";}
 
 function links(s){return esc(s).replace(/https?:\/\/[^\s<]+/g,u=>'<a target="_blank" rel="noopener" href="'+u.replace(/[),.;!?]+$/,"")+'">Consultar fuente</a>');}
 function render(rows){for(const [cat,id] of [["IMPORTANT","importantNews"],["NORMAL","normalNews"]]){const arr=rows.filter(x=>x.category===cat);$(id).innerHTML=arr.length?arr.map(n=>'<article class="card news"><div class="meta"><span class="tag">'+(cat==="IMPORTANT"?"NOTICIA IMPORTANTE":"NOTICIA")+'</span><span>'+new Date(n.created_at).toLocaleDateString("es-ES")+'</span></div><h3>'+esc(n.title)+'</h3><p>'+links(n.content)+'</p></article>').join(""):'<div class="empty">Todavía no hay noticias publicadas.</div>';}$("stamp").textContent="ACTUALIZADO · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});}
 async function load(){const r=await sb.from("platform_news").select("id,category,title,content,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(100);if(r.error){$("importantNews").innerHTML='<div class="empty">No se pudieron cargar las noticias.</div>';$("normalNews").innerHTML="";return;}render(r.data||[]);}
 function reset(){["newsId","title","content"].forEach(x=>$(x).value="");$("category").value="IMPORTANT";$("formTitle").textContent="Publicar noticia";$("save").textContent="Publicar noticia";}
 
-async function pciAdminLoadNotices(){if(!admin)return;const r=await sb.from("platform_news").select("*").order("created_at",{ascending:false}).limit(200);if(r.error){$("adminList").textContent="No se pudo cargar el archivo.";return;}$("adminList").innerHTML=(r.data||[]).map(n=>'<article class="admin-item"><b style="font-size:11px">'+esc(n.title)+'</b> <span class="status '+(n.is_active?"":"off")+'">'+(n.is_active?"Activa":"Archivada")+'</span><p style="font-size:10px;color:var(--muted)">'+esc(n.content)+'</p><button class="btn secondary" onclick="editNews(\\''+n.id+'\\')">Editar</button> <button class="btn secondary" onclick="toggleNews(\\''+n.id+'\\','+(!n.is_active)+')">'+(n.is_active?"Archivar":"Reactivar")+'</button> <button class="btn danger" onclick="removeNews(\\''+n.id+'\\')">Eliminar</button></article>').join("")||"No hay noticias.";await loadPciFeedback();}
+async function pciAdminLoadNotices(){
+ if(!admin)return;
+ const r=await sb.from("platform_news").select("*").order("created_at",{ascending:false}).limit(200);
+ if(r.error){$("adminList").textContent="No se pudo cargar el archivo.";return;}
+ $("adminList").innerHTML=(r.data||[]).map(n=>`<article class="admin-item"><b style="font-size:11px">${esc(n.title)}</b> <span class="status ${n.is_active?"":"off"}">${n.is_active?"Activa":"Archivada"}</span><p style="font-size:10px;color:var(--muted)">${esc(n.content)}</p><button class="btn secondary" onclick="editNews('${n.id}')">Editar</button> <button class="btn secondary" onclick="toggleNews('${n.id}',${!n.is_active})">${n.is_active?"Archivar":"Reactivar"}</button> <button class="btn danger" onclick="removeNews('${n.id}')">Eliminar</button></article>`).join("")||"No hay noticias.";
+ await loadPciFeedback();
+}
 async function adminLoad(){if(admin){pciAdminTab("overview",document.querySelector("#pciAdminTabs button"));return;}if(moderator){pciAdminTab("moderation",document.querySelectorAll("#pciAdminTabs button")[2]);}}
 async function pciAdminOverview(){
  if(!admin)return;
