@@ -180,5 +180,5 @@ async function pciLoadStats(){const tables=["platform_posts","platform_comments"
 async function pciStartScan(){try{pciScanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});$("pciScanVideo").srcObject=pciScanStream;$("pciScanVideo").style.display="block";}catch(e){msg("No se pudo abrir la cámara. Revisa los permisos.");}}
 function pciCaptureScan(){const v=$("pciScanVideo");if(!v.videoWidth){msg("Abre la cámara primero.");return;}const c=$("pciScanCanvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);$("pciScanPreview").src=c.toDataURL("image/png");$("pciScanPreview").style.display="block";pciScanStream?.getTracks().forEach(t=>t.stop());}
 function pciAiSend(){const q=$("pciAiInput").value.trim();if(!q)return;const log=$("pciAiLog");const p=document.createElement("p");p.textContent="Tú: "+q;log.appendChild(p);const a=document.createElement("p");a.textContent="Bridge AI: Puedo orientarte sobre noticias, publicaciones, comunidades, perfil y herramientas. Para asuntos doctrinales, consulta siempre la Biblia y fuentes oficiales de tu congregación.";log.appendChild(a);$("pciAiInput").value="";}
-$("signupBtn").onclick=pciSignup;
+$("login").onclick=login;$("signupBtn").onclick=pciSignup;
 </script></body></html>
