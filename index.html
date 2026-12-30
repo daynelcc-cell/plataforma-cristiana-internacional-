@@ -237,6 +237,7 @@ function render(rows){for(const [cat,id] of [["IMPORTANT","importantNews"],["NOR
 async function load(){const r=await sb.from("platform_news").select("id,category,title,content,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(100);if(r.error){$("importantNews").innerHTML='<div class="empty">No se pudieron cargar las noticias.</div>';$("normalNews").innerHTML="";return;}render(r.data||[]);}
 function reset(){["newsId","title","content"].forEach(x=>$(x).value="");$("category").value="IMPORTANT";$("formTitle").textContent="Publicar noticia";$("save").textContent="Publicar noticia";}
 
+async function pciAdminLoadNotices(){if(!admin)return;const r=await sb.from("platform_news").select("*").order("created_at",{ascending:false}).limit(200);if(r.error){$("adminList").textContent="No se pudo cargar el archivo.";return;}$("adminList").innerHTML=(r.data||[]).map(n=>'<article class="admin-item"><b style="font-size:11px">'+esc(n.title)+'</b> <span class="status '+(n.is_active?"":"off")+'">'+(n.is_active?"Activa":"Archivada")+'</span><p style="font-size:10px;color:var(--muted)">'+esc(n.content)+'</p><button class="btn secondary" onclick="editNews(\\''+n.id+'\\')">Editar</button> <button class="btn secondary" onclick="toggleNews(\\''+n.id+'\\','+(!n.is_active)+')">'+(n.is_active?"Archivar":"Reactivar")+'</button> <button class="btn danger" onclick="removeNews(\\''+n.id+'\\')">Eliminar</button></article>').join("")||"No hay noticias.";await loadPciFeedback();}
 async function adminLoad(){if(!admin)return;await pciAdminOverview();pciAdminTab("overview",document.querySelector("#pciAdminTabs button"));}
 async function pciAdminOverview(){
  if(!admin)return;
@@ -265,7 +266,7 @@ function pciAdminTab(tab,button){
  }
  if(tab==="users"){pciAdminLoadUsers();return;}
  if(tab==="moderation"){pciAdminLoadReports();return;}
- if(tab==="notices"){panel.classList.add("hidden");news.classList.remove("hidden");feedback.classList.remove("hidden");adminLoad();return;}
+ if(tab==="notices"){panel.classList.add("hidden");news.classList.remove("hidden");feedback.classList.remove("hidden");pciAdminLoadNotices();return;}
  if(tab==="security"){
   panel.innerHTML='<h3>Seguridad y protección</h3><p>Las operaciones de administración se validan en funciones protegidas de Supabase. No se almacenan contraseñas ni claves secretas en esta página.</p><ul><li>Los usuarios no pueden modificar sus propios permisos administrativos.</li><li>Las cuentas administrativas están protegidas contra eliminación.</li><li>Bloqueos, suspensiones y expulsiones se aplican desde el servidor.</li><li>Las acciones administrativas quedan registradas.</li></ul>';return;
  }
@@ -338,7 +339,7 @@ async function pciTrackSession(){
  }catch(e){console.warn("Session tracking unavailable:",e);}
 }
 
-async function saveNews(){if(!admin)return;const id=$("newsId").value,title=$("title").value.trim(),content=$("content").value.trim(),category=$("category").value;if(!title||!content){msg("Completa el título y el contenido.");return;}const payload={title,content,category,created_by:user.id,updated_at:new Date().toISOString()};const r=id?await sb.from("platform_news").update(payload).eq("id",id):await sb.from("platform_news").insert(payload);if(r.error){msg("No se pudo guardar: "+r.error.message);return;}reset();msg("Noticia guardada.");await load();await adminLoad();}
+async function saveNews(){if(!admin)return;const id=$("newsId").value,title=$("title").value.trim(),content=$("content").value.trim(),category=$("category").value;if(!title||!content){msg("Completa el título y el contenido.");return;}const payload={title,content,category,created_by:user.id,updated_at:new Date().toISOString()};const r=id?await sb.from("platform_news").update(payload).eq("id",id):await sb.from("platform_news").insert(payload);if(r.error){msg("No se pudo guardar: "+r.error.message);return;}reset();msg("Noticia guardada.");await load();await pciAdminLoadNotices();}
 async function editNews(id){const r=await sb.from("platform_news").select("*").eq("id",id).single();if(r.error)return;$("newsId").value=id;$("title").value=r.data.title;$("content").value=r.data.content;$("category").value=r.data.category;$("formTitle").textContent="Editar noticia";$("save").textContent="Guardar cambios";$("title").scrollIntoView({behavior:"smooth"});}
 async function toggleNews(id,on){const r=await sb.from("platform_news").update({is_active:on,updated_at:new Date().toISOString()}).eq("id",id);if(r.error){msg("No se pudo actualizar.");return;}await load();await adminLoad();msg(on?"Noticia reactivada.":"Noticia archivada.");}
 async function removeNews(id){if(!confirm("¿Eliminar definitivamente esta noticia?"))return;const r=await sb.from("platform_news").delete().eq("id",id);if(r.error){msg("No se pudo eliminar.");return;}await load();await adminLoad();msg("Noticia eliminada.");}
