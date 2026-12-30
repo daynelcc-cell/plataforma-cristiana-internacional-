@@ -208,6 +208,8 @@ button{touch-action:manipulation}
 <div class="card"><b id="pciAdminPostsCount">—</b><p>Publicaciones</p></div>
 <div class="card"><b id="pciAdminMessagesCount">—</b><p>Mensajes</p></div>
 <div class="card"><b id="pciAdminReportsCount">—</b><p>Denuncias abiertas</p></div>
+<div class="card"><b id="pciAdminVisitsCount">—</b><p>Visitas registradas</p></div>
+<div class="card"><b id="pciAdminVisitsToday">—</b><p>Visitas hoy</p></div>
 </div>
 <div class="admin-tabs" id="pciAdminTabs">
 <button class="active" type="button" onclick="pciAdminTab('overview',this)">Resumen</button>
@@ -283,18 +285,23 @@ async function pciAdminLoadNotices(){
 async function adminLoad(){if(admin){pciAdminTab("overview",document.querySelector("#pciAdminTabs button"));return;}if(moderator){pciAdminTab("moderation",document.querySelectorAll("#pciAdminTabs button")[2]);}}
 async function pciAdminOverview(){
  if(!admin)return;
- const ids=["pciAdminUsersCount","pciAdminPostsCount","pciAdminMessagesCount","pciAdminReportsCount"];
+ const ids=["pciAdminUsersCount","pciAdminPostsCount","pciAdminMessagesCount","pciAdminReportsCount","pciAdminVisitsCount","pciAdminVisitsToday"];
  ids.forEach(id=>$(id).textContent="…");
+ const today=pciLocalVisitDate();
  const q=await Promise.all([
   sb.rpc("platform_admin_list_users"),
   sb.from("platform_posts").select("id",{count:"exact",head:true}),
   sb.from("platform_messages").select("id",{count:"exact",head:true}),
-  sb.from("platform_reports").select("id",{count:"exact",head:true}).eq("status","open")
+  sb.from("platform_reports").select("id",{count:"exact",head:true}).eq("status","open"),
+  sb.from("platform_visits").select("id",{count:"exact",head:true}),
+  sb.from("platform_visits").select("id",{count:"exact",head:true}).eq("visit_date",today)
  ]);
  $(ids[0]).textContent=q[0].error?"—":(q[0].data||[]).length;
  $(ids[1]).textContent=q[1].error?"—":(q[1].count??0);
  $(ids[2]).textContent=q[2].error?"—":(q[2].count??0);
  $(ids[3]).textContent=q[3].error?"—":(q[3].count??0);
+ $(ids[4]).textContent=q[4].error?"—":(q[4].count??0);
+ $(ids[5]).textContent=q[5].error?"—":(q[5].count??0);
 }
 function pciAdminTab(tab,button){
  if(!admin&&!(moderator&&tab==="moderation"))return;
@@ -376,6 +383,20 @@ async function pciAdminLoadSessions(){
 async function pciAdminEndSession(id){if(!admin)return;const r=await sb.from("platform_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString()}).eq("id",id);if(r.error){msg("No se pudo actualizar la sesión.");return;}await pciAdminLoadSessions();}
 async function pciCloseSession(){try{const key=sessionStorage.getItem("pci_session_key");if(key){await sb.from("platform_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString()}).eq("session_key",key);sessionStorage.removeItem("pci_session_key");}}catch(_){}}
 setInterval(()=>{if(!document.hidden&&user){pciTrackSession();pciLoadAccountStatus().then(ok=>{if(!ok&&pciAccountRestricted){msg(pciAccountRestrictionReason||"El acceso a esta cuenta está restringido.");if(!["news","important","normal","videos","tools"].includes(view))show("news",false);}});}},60000);
+function pciLocalVisitDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+async function pciTrackVisit(){
+ try{
+  if(admin){localStorage.setItem("pci_owner_visit_excluded","1");return;}
+  if(localStorage.getItem("pci_owner_visit_excluded")==="1")return;
+  const visitDate=pciLocalVisitDate();
+  if(localStorage.getItem("pci_visit_date")===visitDate)return;
+  let visitorKey=localStorage.getItem("pci_visitor_key");
+  if(!visitorKey){visitorKey=crypto.randomUUID();localStorage.setItem("pci_visitor_key",visitorKey);}
+  const r=await sb.from("platform_visits").insert({visitor_key:visitorKey,visit_date:visitDate});
+  if(!r.error||r.error.code==="23505")localStorage.setItem("pci_visit_date",visitDate);
+  else console.warn("Visit tracking:",r.error.message);
+ }catch(e){console.warn("Visit tracking unavailable:",e);}
+}
 async function pciTrackSession(){
  if(!user)return;try{let key=sessionStorage.getItem("pci_session_key");if(!key){key=crypto.randomUUID();sessionStorage.setItem("pci_session_key",key);}
  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),payload={session_key:key,user_id:user.id,session_label:mobile?"Dispositivo móvil":"Navegador de escritorio",device_info:navigator.userAgent.slice(0,240),last_seen_at:new Date().toISOString(),is_active:true};
@@ -398,7 +419,7 @@ document.addEventListener("keydown",e=>{
  if(navHistory.length)goBack();
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;e.preventDefault();show(b.dataset.view);});$("topLogin").onclick=()=>{if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await pciCloseSession();await sb.auth.signOut();user=null;admin=false;moderator=false;navHistory=[];authUI();show("news",false);msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
-sb.auth.getSession().then(async r=>{user=r.data.session?.user||null;await checkAdmin();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}});sb.auth.onAuthStateChange((_e,s)=>{setTimeout(async()=>{user=s?.user||null;await checkAdmin();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}else{pciAccountRestricted=null;}},0);});load();sb.channel("pc-news-live").on("postgres_changes",{event:"*",schema:"public",table:"platform_news"},load).subscribe();setInterval(()=>{if(!document.hidden)load();},60000);
+sb.auth.getSession().then(async r=>{user=r.data.session?.user||null;await checkAdmin();await pciTrackVisit();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}});sb.auth.onAuthStateChange((_e,s)=>{setTimeout(async()=>{user=s?.user||null;await checkAdmin();await pciTrackVisit();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}else{pciAccountRestricted=null;}},0);});load();sb.channel("pc-news-live").on("postgres_changes",{event:"*",schema:"public",table:"platform_news"},load).subscribe();setInterval(()=>{if(!document.hidden)load();},60000);
 </script>
 <script>
 let pciPendingView="home",pciSelectedChat=null,pciScanStream=null;
