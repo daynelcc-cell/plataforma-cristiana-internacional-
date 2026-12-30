@@ -408,7 +408,7 @@ async function login(){
  user=r.data.user;await pciEnsurePlatformProfile();await checkAdmin();const allowed=await pciLoadAccountStatus();
  if(!allowed){await sb.auth.signOut();user=null;admin=false;$("error").textContent="Esta cuenta tiene el acceso restringido en Plataforma Cristiana Internacional.";authUI();return;}
  $("loginModal").classList.remove("show");$("error").textContent="";authUI();
- const requested=pciPendingView||"home";if(requested==="admin"&&!admin){msg("Esta cuenta no tiene permisos de administrador.");show("home");}else show(requested);
+ const requested=pciPendingView||"home";if(requested==="admin"&&!admin&&!moderator){msg("Esta cuenta no tiene permisos de administración.");show("home");}else show(requested);
 }
 async function pciSignup(){
  const email=$("email").value.trim(),password=$("password").value;
