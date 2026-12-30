@@ -2942,7 +2942,7 @@ function parseBridgeNewsAnnouncement(item){
  const raw=String(item.title||"");
  const match=raw.match(/^BRIDGE_NEWS\|(IMPORTANT|NORMAL)\|(.*)$/);
  if(!match)return null;
- return {id:item.id,category:match[1],title:match[2]||"Información BRIDGE",content:item.content||item.message||"",created_at:item.created_at};
+  return {id:item.id,category:item.category||match[1],title:item.title||match[2]||"Información cristiana",content:item.content||"",created_at:item.created_at};
 }
 function bridgeChatNewsText(value){
  return String(value||"")
@@ -2960,36 +2960,29 @@ function renderBridgeChatNews(items){
  const news=(items||[]).map(parseBridgeNewsAnnouncement).filter(Boolean);
  const important=news.filter(n=>n.category==="IMPORTANT");
  const normal=news.filter(n=>n.category==="NORMAL");
- const card=n=>`<article class="card col-6"><small class="muted">BRIDGE · ${escapeHTML(formatDate(n.created_at))}</small><h3>${escapeHTML(bridgeChatNewsText(n.title))}</h3><p>${bridgeChatNewsLinkify(n.content)}</p><p class="tiny muted">Información comunitaria BRIDGE · Consulta YOUR BRIDGE HOME para la información ampliada.</p></article>`;
+ const card=n=>`<article class="card col-6"><small class="muted">PLATAFORMA CRISTIANA · ${escapeHTML(formatDate(n.created_at))}</small><h3>${escapeHTML(bridgeChatNewsText(n.title))}</h3><p>${bridgeChatNewsLinkify(n.content)}</p></article>`;
  const ig=$("bridgeChatImportantNews"),ng=$("bridgeChatNormalNews");
  if(ig)ig.innerHTML=important.length?important.map(card).join(""):'<div class="empty">No hay noticias importantes publicadas.</div>';
  if(ng)ng.innerHTML=normal.length?normal.map(card).join(""):'<div class="empty">No hay novedades comunitarias publicadas.</div>';
  const stamp=$("bridgeNewsUpdated");if(stamp)stamp.textContent="ACTUALIZADO · "+new Date().toLocaleDateString("es-ES");
 }
 async function loadAnnouncements() {
- const { data, error } = await sb
-  .from("bridge_announcements")
-  .select("*")
-  .order("created_at", { ascending: false })
-  .limit(100);
- if (error) {
-  const message = "No se pudieron cargar las noticias. La lectura pública de Supabase puede estar bloqueada por permisos.";
-  const importantHost=$("bridgeChatImportantNews"), normalHost=$("bridgeChatNormalNews");
-  if(importantHost)importantHost.innerHTML=`<div class="empty">${message}</div>`;
-  if(normalHost)normalHost.innerHTML=`<div class="empty">${message}</div>`;
-  return;
- }
- const all=data||[];
- const news=all.filter(item=>String(item.title||"").startsWith("BRIDGE_NEWS|"));
- renderBridgeChatNews(news);
- const general=all.filter(item=>!String(item.title||"").startsWith("BRIDGE_NEWS|")).slice(0,10);
- const host=$("announcements");
- if(host)host.innerHTML=general.map(item=>`
-  <div class="card announcement">
-   <strong>${escapeHTML(item.title || "Aviso de Bridge")}</strong>
-   <p class="tiny muted">${escapeHTML(item.content || item.message || "")}</p>
-  </div>
- `).join("");
+  const { data, error } = await sb
+   .from("platform_news")
+   .select("*")
+   .eq("is_active", true)
+   .order("created_at", { ascending: false })
+   .limit(100);
+  if (error) {
+   const message = "No se pudieron cargar las noticias. Comprueba la conexión de la plataforma.";
+   const importantHost=$("bridgeChatImportantNews"), normalHost=$("bridgeChatNormalNews");
+   if(importantHost)importantHost.innerHTML=`<div class="empty">${message}</div>`;
+   if(normalHost)normalHost.innerHTML=`<div class="empty">${message}</div>`;
+   return;
+  }
+  renderBridgeChatNews(data||[]);
+  const host=$("announcements");
+  if(host)host.innerHTML="";
 }
 
 /* ENCUESTAS */
@@ -3356,10 +3349,10 @@ function adminClearBridgeNews(){
 async function adminRefreshBridgeNewsList(){
  if(!isAdmin())return;
  const host=$("adminBridgeNewsList");if(!host)return;
- const {data,error}=await sb.from("bridge_announcements").select("*").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await sb.from("platform_news").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){host.innerHTML='<p class="tiny muted">No se pudieron cargar las noticias. Comprueba los permisos de administración.</p>';return;}
- const items=(data||[]).map(item=>({...item,parsed:parseBridgeNewsAnnouncement(item)})).filter(item=>item.parsed);
- host.innerHTML=items.map(item=>`<article class="post" style="margin:8px 0"><strong>${item.parsed.category==="IMPORTANT"?"🚨":"🌍"} ${escapeHTML(item.parsed.title)}</strong><p class="tiny muted">${escapeHTML(item.parsed.content)}</p><small class="muted">${escapeHTML(formatDate(item.created_at))}</small><div class="form-row" style="margin-top:8px"><button class="btn small secondary" onclick="adminEditBridgeNews('${escapeHTML(item.id)}')">Editar</button><button class="btn small danger" onclick="adminDeleteBridgeNews('${escapeHTML(item.id)}')">Eliminar</button></div></article>`).join("")||'<p class="tiny muted">Todavía no hay noticias de BRIDGE AL DÍA.</p>';
+ const items=(data||[]).map(item=>({...item,parsed:parseBridgeNewsAnnouncement(item)}));
+ host.innerHTML=items.map(item=>`<article class="post" style="margin:8px 0"><strong>${item.parsed.category==="IMPORTANT"?"🚨":"🌍"} ${escapeHTML(item.parsed.title)}</strong><p class="tiny muted">${escapeHTML(item.parsed.content)}</p><small class="muted">${escapeHTML(formatDate(item.created_at))}</small><div class="form-row" style="margin-top:8px"><button class="btn small secondary" onclick="adminEditBridgeNews('${escapeHTML(item.id)}')">Editar</button><button class="btn small danger" onclick="adminDeleteBridgeNews('${escapeHTML(item.id)}')">Eliminar</button></div></article>`).join("")||'<p class="tiny muted">Todavía no hay noticias publicadas.</p>';
 }
 async function adminSaveBridgeNews(){
  if(!isAdmin())return;
@@ -3370,14 +3363,14 @@ async function adminSaveBridgeNews(){
  if(!title||!content){showToast("Completa el título y el resumen.");return;}
  const hasMoney=/(?:\b(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA)\s*[$€]?\s*[\d][\d.,]*|[\d][\d.,]*\s*(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA|€|\$))/i.test(title+" "+content);
  if(hasMoney){showToast("No se permiten precios, tasas ni tarifas en noticias.");return;}
- const payload={title:"BRIDGE_NEWS|"+category+"|"+title,content};
- const result=id?await sb.from("bridge_announcements").update(payload).eq("id",id):await sb.from("bridge_announcements").insert(payload);
+  const payload={category,title,content,updated_at:new Date().toISOString(),created_by:currentUser?.id||null};
+ const result=id?await sb.from("platform_news").update(payload).eq("id",id):await sb.from("bridge_announcements").insert(payload);
  if(result.error){showToast("No se pudo guardar: "+result.error.message);return;}
  adminClearBridgeNews();showToast("Noticia publicada en la Plataforma Cristiana Internacional.");await loadAnnouncements();await adminRefreshBridgeNewsList();
 }
 async function adminEditBridgeNews(id){
  if(!isAdmin())return;
- const {data,error}=await sb.from("bridge_announcements").select("*").eq("id",id).maybeSingle();
+ const {data,error}=await sb.from("platform_news").select("*").eq("id",id).maybeSingle();
  if(error||!data){showToast("No se pudo abrir la noticia.");return;}
  const item=parseBridgeNewsAnnouncement(data);if(!item)return;
  $("bridgeNewsId").value=String(data.id);$("bridgeNewsCategory").value=item.category;$("bridgeNewsTitle").value=item.title;$("bridgeNewsContent").value=item.content;
@@ -3385,7 +3378,7 @@ async function adminEditBridgeNews(id){
 }
 async function adminDeleteBridgeNews(id){
  if(!isAdmin()||!confirm("¿Eliminar esta publicación de BRIDGE AL DÍA?"))return;
- const {error}=await sb.from("bridge_announcements").delete().eq("id",id);
+ const {error}=await sb.from("platform_news").delete().eq("id",id);
  if(error){showToast("No se pudo eliminar: "+error.message);return;}
  showToast("Publicación eliminada.");await loadAnnouncements();await adminRefreshBridgeNewsList();
 }
