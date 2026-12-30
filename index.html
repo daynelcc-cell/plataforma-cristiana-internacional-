@@ -3368,7 +3368,7 @@ async function adminSaveBridgeNews(){
  const hasMoney=/(?:\b(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA)\s*[$€]?\s*[\d][\d.,]*|[\d][\d.,]*\s*(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA|€|\$))/i.test(title+" "+content);
  if(hasMoney){showToast("No se permiten precios, tasas ni tarifas en noticias.");return;}
   const payload={category,title,content,updated_at:new Date().toISOString(),created_by:currentUser?.id||null};
- const result=id?await sb.from("platform_news").update(payload).eq("id",id):await sb.from("bridge_announcements").insert(payload);
+ const result=id?await sb.from("platform_news").update(payload).eq("id",id):await sb.from("platform_news").insert(payload);
  if(result.error){showToast("No se pudo guardar: "+result.error.message);return;}
  adminClearBridgeNews();showToast("Noticia publicada en la Plataforma Cristiana Internacional.");await loadAnnouncements();await adminRefreshBridgeNewsList();
 }
@@ -3758,7 +3758,7 @@ const BRIDGE_AI_KNOWLEDGE = [
   ],
   [
     "Avisos",
-    "Los avisos de la plataforma se muestran en la sección correspondiente y se gestionan mediante bridge_announcements."
+    "Los avisos de la plataforma se muestran en la sección correspondiente y se gestionan mediante el módulo de noticias de Plataforma Cristiana."
   ],
   [
     "Comunidades",
