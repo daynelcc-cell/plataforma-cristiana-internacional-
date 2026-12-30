@@ -82,8 +82,8 @@ body{background:radial-gradient(ellipse at 75% -15%,rgba(35,83,133,.18),transpar
 <main class="main"><header class="topbar"><div><button class="btn secondary hidden" id="backBtn" title="Volver" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button> <button class="btn secondary mobile" id="menu">☰</button> <strong id="pageTitle">Actualidad cristiana internacional</strong></div><div><button class="btn secondary" id="theme">Tema</button> <button class="btn secondary" id="installApp" type="button"><i class="fa-solid fa-download"></i> Instalar</button> <button class="btn" id="topLogin">Acceder</button> <button class="btn danger hidden" id="topLogout">Cerrar sesión</button></div></header>
 <div class="content"><section id="newsView"><div class="section-head"><div><h1>Actualidad cristiana internacional</h1><p>Noticias del movimiento apostólico y pentecostal, iglesias, misiones y acontecimientos cristianos.</p></div><span class="tag" id="stamp">ACTUALIZANDO</span></div><div class="group" id="impSection"><h2>Noticias importantes</h2><div class="grid" id="importantNews"><div class="empty">Cargando noticias…</div></div></div><div class="group" id="normalSection"><h2>Noticias normales</h2><div class="grid" id="normalNews"><div class="empty">Cargando noticias…</div></div></div></section>
 <section id="adminView" class="hidden"><div class="section-head"><div><h1>Panel administrador</h1><p>Publica y gestiona únicamente noticias cristianas.</p></div><span class="tag">ACCESO RESTRINGIDO</span></div><div class="card"><h3 id="formTitle">Publicar noticia</h3><input id="newsId" type="hidden"><label class="tag">Categoría</label><select class="field" id="category"><option value="IMPORTANT">Noticia importante</option><option value="NORMAL">Noticia normal</option></select><label class="tag">Título</label><input class="field" id="title" maxlength="180" placeholder="Título de la noticia"><label class="tag">Contenido y fuente</label><textarea class="field" id="content" maxlength="5000" placeholder="Resumen y enlace de la fuente"></textarea><button class="btn" id="save">Publicar noticia</button> <button class="btn secondary" id="clear">Nueva</button></div><div class="card" style="margin-top:14px"><h3>Publicaciones y archivo</h3><div id="adminList">Cargando…</div></div></section>
-<section class="extraView hidden" id="view-home"><div class="section-head"><div><h1>Muro social</h1><p>Comparte reflexiones, noticias y publicaciones con la comunidad.</p></div></div><div class="card"><textarea class="field" id="postText" placeholder="¿Qué deseas compartir?" maxlength="4000"></textarea><label class="tag" for="postMedia">Añadir foto o vídeo</label><input class="field" id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><p class="tiny" style="color:var(--muted)">Fotos: hasta 4 MB, máximo 5 al día. Vídeos: hasta 5 MB, máximo 1 al día.</p><button class="btn" onclick="pciCreatePost()">Publicar</button></div><div id="postFeed" style="margin-top:14px"></div></section>
-<section class="extraView hidden" id="view-stories"><div class="section-head"><div><h1>Historias</h1><p>Publicaciones breves visibles durante 24 horas.</p></div></div><div class="card"><input class="field" id="storyText" placeholder="Comparte una historia breve"><label class="tag" for="storyMedia">Añadir foto o vídeo</label><input class="field" id="storyMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><p class="tiny" style="color:var(--muted)">Fotos: hasta 4 MB. Vídeos: hasta 5 MB. Se aplica el límite diario de la plataforma.</p><button class="btn" onclick="pciCreateStory()">Publicar historia</button></div><div id="storyFeed" style="margin-top:14px"></div></section>
+<section class="extraView hidden" id="view-home"><div class="section-head"><div><h1>Muro social</h1><p>Comparte reflexiones, noticias y publicaciones con la comunidad.</p></div></div><div class="card"><textarea class="field" id="postText" placeholder="¿Qué deseas compartir?" maxlength="4000"></textarea><label class="tag" for="postMedia">Añadir foto o vídeo</label><input class="field" id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><p class="tiny" style="color:var(--muted)">Fotos: se reducen automáticamente hasta 1600 px y WEBP; máximo 4 MB. Vídeos: se convierten a WEBM 720p cuando el navegador lo permite; máximo 5 MB y 60 segundos.</p><button class="btn" onclick="pciCreatePost()">Publicar</button></div><div id="postFeed" style="margin-top:14px"></div></section>
+<section class="extraView hidden" id="view-stories"><div class="section-head"><div><h1>Historias</h1><p>Publicaciones breves visibles durante 24 horas.</p></div></div><div class="card"><input class="field" id="storyText" placeholder="Comparte una historia breve"><label class="tag" for="storyMedia">Añadir foto o vídeo</label><input class="field" id="storyMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><p class="tiny" style="color:var(--muted)">Las fotos se optimizan automáticamente. Los vídeos se comprimen a WEBM 720p cuando el navegador lo permite. Máximo 5 MB y 60 segundos para vídeos.</p><button class="btn" onclick="pciCreateStory()">Publicar historia</button></div><div id="storyFeed" style="margin-top:14px"></div></section>
 <section class="extraView hidden" id="view-people"><div class="section-head"><div><h1>Personas</h1><p>Miembros de Plataforma Cristiana Internacional.</p></div></div><div id="peopleList" class="grid"></div></section>
 <section class="extraView hidden" id="view-chats"><div class="section-head"><div><h1>Mensajes y chats</h1><p>Conversaciones privadas dentro de esta plataforma.</p></div></div><div class="card"><div id="chatPeople"></div><div id="chatList" style="margin:12px 0"></div><div id="chatConversation" class="hidden"><div id="chatMessages" style="max-height:300px;overflow:auto"></div><textarea class="field" id="chatText" placeholder="Escribe un mensaje"></textarea><button class="btn" onclick="pciSendMessage()">Enviar</button></div></div></section>
 <section class="extraView hidden" id="view-groups"><div class="section-head"><div><h1>Grupos y comunidades</h1><p>Crea espacios de conversación y colaboración.</p></div></div><div class="card"><input class="field" id="groupName" placeholder="Nombre del grupo"><textarea class="field" id="groupDesc" placeholder="Descripción"></textarea><button class="btn" onclick="pciCreateGroup()">Crear grupo</button></div><div id="groupList" style="margin-top:14px"></div></section>
@@ -210,17 +210,55 @@ function pciMediaHtml(url){
  const safe=pciEsc(url),isVideo=/\.(mp4|webm|mov)(\?|$)/i.test(url);
  return isVideo?'<video class="media-post" controls playsinline preload="metadata" src="'+safe+'"></video>':'<img class="media-post" loading="lazy" src="'+safe+'" alt="Imagen de publicación">';
 }
+async function pciCompressImage(file){
+ if(!file.type.startsWith("image/")||file.type==="image/gif")return file;
+ if(!("createImageBitmap" in window))return file;
+ const bitmap=await createImageBitmap(file);
+ const max=1600,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d",{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.78));
+ if(!blob||blob.size>=file.size)return file;
+ return new File([blob],file.name.replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+}
+async function pciCompressVideo(file){
+ if(!file.type.startsWith("video/")||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return file;
+ const video=document.createElement("video");video.muted=true;video.playsInline=true;video.preload="auto";
+ const source=URL.createObjectURL(file);video.src=source;
+ try{
+  await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error("No se pudo leer el vídeo."));});
+  if(!Number.isFinite(video.duration)||video.duration>60)throw new Error("Los vídeos pueden durar como máximo 60 segundos.");
+  const scale=Math.min(1,720/Math.max(video.videoWidth,video.videoHeight));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(2,Math.round(video.videoWidth*scale));canvas.height=Math.max(2,Math.round(video.videoHeight*scale));
+  const ctx=canvas.getContext("2d");const stream=canvas.captureStream(20);
+  let audioStream=null;try{audioStream=video.captureStream?.();audioStream?.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(_){}
+  const mime=["video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime)return file;
+  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:850000,audioBitsPerSecond:64000});
+  const chunks=[];const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};recorder.onerror=()=>reject(new Error("No se pudo comprimir el vídeo."));recorder.onstop=()=>resolve(new Blob(chunks,{type:mime}));});
+  let raf=0;const draw=()=>{if(video.ended||video.paused)return;ctx.drawImage(video,0,0,canvas.width,canvas.height);raf=requestAnimationFrame(draw);};
+  video.currentTime=0;await video.play();ctx.drawImage(video,0,0,canvas.width,canvas.height);draw();recorder.start(500);
+  await new Promise(resolve=>{video.onended=resolve;});
+  if(recorder.state!=="inactive")recorder.stop();
+  const blob=await finished;cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());audioStream?.getTracks().forEach(t=>t.stop());
+  if(!blob.size||blob.size>=file.size)return file;
+  return new File([blob],file.name.replace(/\.[^.]+$/,"")+".webm",{type:"video/webm",lastModified:Date.now()});
+ }finally{URL.revokeObjectURL(source);video.pause();video.src="";}
+}
 async function pciUploadMedia(file){
  if(!file)return null;
  const image=file.type.startsWith("image/"),video=file.type.startsWith("video/");
  if(!image&&!video)throw new Error("Formato no compatible.");
- if(image&&file.size>4*1024*1024)throw new Error("La foto supera el límite de 4 MB.");
- if(video&&file.size>5*1024*1024)throw new Error("El vídeo supera el límite de 5 MB.");
  const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
  if(!allowed.includes(file.type))throw new Error("Formato permitido: JPG, PNG, WEBP, GIF, MP4, WEBM o MOV.");
- const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"})[file.type];
+ let optimized=file;
+ try{optimized=image?await pciCompressImage(file):await pciCompressVideo(file);}catch(e){if(video)throw e;optimized=file;}
+ if(image&&optimized.size>4*1024*1024)throw new Error("La foto sigue superando 4 MB incluso después de comprimirla.");
+ if(video&&optimized.size>5*1024*1024)throw new Error("El vídeo supera 5 MB después de comprimirlo. Prueba con un vídeo más corto.");
+ const ext=optimized.type==="image/webp"?"webp":optimized.type==="video/webm"?"webm":({"image/jpeg":"jpg","image/png":"png","image/gif":"gif","video/mp4":"mp4","video/quicktime":"mov"})[optimized.type];
  const path="platform/"+user.id+"/"+crypto.randomUUID()+"."+ext;
- const up=await sb.storage.from("imagenes").upload(path,file,{contentType:file.type,cacheControl:"31536000",upsert:false});
+ const up=await sb.storage.from("imagenes").upload(path,optimized,{contentType:optimized.type,cacheControl:"31536000",upsert:false});
  if(up.error)throw new Error(up.error.message);
  return sb.storage.from("imagenes").getPublicUrl(path).data.publicUrl;
 }
