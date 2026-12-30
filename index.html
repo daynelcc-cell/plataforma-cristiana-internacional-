@@ -226,10 +226,10 @@ button{touch-action:manipulation}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sb=window.supabase.createClient("https://lwgeillycitljubenzhv.supabase.co","sb_publishable_LaA2IPL1J_IWAH0CVMUcBQ_j-BZa2pe",{auth:{storageKey:"pci_independent_auth_v1",persistSession:true}});
-const $=id=>document.getElementById(id);let user=null,admin=false,view="news",navHistory=[];
+const $=id=>document.getElementById(id);let user=null,admin=false,moderator=false,view="news",navHistory=[];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2800);}
-async function checkAdmin(){if(!user){admin=false;return;}const r=await sb.rpc("is_admin");admin=!r.error&&r.data===true;}
+async function checkAdmin(){if(!user){admin=false;moderator=false;return;}const r=await sb.rpc("is_admin");admin=!r.error&&r.data===true;moderator=false;if(!admin){const p=await sb.from("platform_profiles").select("role").eq("user_id",user.id).maybeSingle();moderator=!p.error&&p.data?.role==="moderator";}}
 function authUI(){$("logout").classList.toggle("hidden",!admin);$("topLogout").classList.toggle("hidden",!admin);$("topLogin").textContent=admin?"Panel administrador":"Administrador";}
 
 function links(s){return esc(s).replace(/https?:\/\/[^\s<]+/g,u=>'<a target="_blank" rel="noopener" href="'+u.replace(/[),.;!?]+$/,"")+'">Consultar fuente</a>');}
@@ -254,7 +254,8 @@ async function pciAdminOverview(){
  $(ids[3]).textContent=q[3].error?"—":(q[3].count??0);
 }
 function pciAdminTab(tab,button){
- if(!admin)return;
+ if(!admin&&!(moderator&&tab==="moderation"))return;
+ if(!admin&&tab!=="moderation"){msg("Los moderadores solo pueden revisar denuncias.");return;}
  document.querySelectorAll("#pciAdminTabs button").forEach(b=>b.classList.remove("active"));button?.classList.add("active");
  const panel=$("pciAdminPanel"),news=$("pciAdminNews"),feedback=$("pciAdminFeedback");
  news.classList.add("hidden");feedback.classList.add("hidden");panel.classList.remove("hidden");
@@ -311,12 +312,13 @@ async function pciAdminLoadModerators(){
 }
 async function pciAdminPromote(){const id=$("pciAdminPromoteUser")?.value;if(!id){msg("Selecciona una cuenta.");return;}await pciAdminSetRole(id,"moderator");}
 async function pciAdminLoadReports(){
- if(!admin)return;const panel=$("pciAdminPanel");panel.innerHTML="<p>Cargando denuncias…</p>";
+ if(!admin&&!moderator)return;const panel=$("pciAdminPanel");panel.innerHTML="<p>Cargando denuncias…</p>";
  const r=await sb.from("platform_reports").select("*").order("created_at",{ascending:false}).limit(150);
  if(r.error){panel.innerHTML='<p class="status off">No se pudieron cargar las denuncias: '+esc(r.error.message)+'</p>';return;}
  const rows=r.data||[];panel.innerHTML='<div class="section-head"><div><h3>Moderación y denuncias</h3><p>'+rows.length+' reportes.</p></div><button class="btn secondary" onclick="pciAdminLoadReports()">Actualizar</button></div>'+rows.map(x=>'<article class="admin-item"><strong>'+esc(x.target_type||"Contenido")+'</strong> · '+esc(x.status||"open")+'<p>'+esc(x.reason||"Sin motivo")+'</p><small>'+esc(x.target_id||"")+' · '+esc(new Date(x.created_at).toLocaleString("es-ES"))+'</small><div class="pci-admin-actions"><button class="btn secondary" onclick="pciAdminReportStatus(\''+esc(x.id)+'\',\'reviewed\')">En revisión</button><button class="btn" onclick="pciAdminReportStatus(\''+esc(x.id)+'\',\'resolved\')">Resolver</button><button class="btn danger" onclick="pciAdminReportStatus(\''+esc(x.id)+'\',\'rejected\')">Rechazar</button></div></article>').join("")||"<p>No hay denuncias.</p>";
 }
-async function pciAdminReportStatus(id,status){if(!admin)return;const r=await sb.from("platform_reports").update({status}).eq("id",id);if(r.error){msg("No se pudo actualizar la denuncia.");return;}await pciAdminLoadReports();await pciAdminOverview();}
+async function pciAdminRemoveReportedContent(reportId,type,targetId){if(!admin||!reportId||!targetId||!["post","comment"].includes(type))return;if(!confirm("¿Retirar este contenido de Plataforma Cristiana Internacional?"))return;const table=type==="post"?"platform_posts":"platform_comments";const d=await sb.from(table).delete().eq("id",targetId);if(d.error){msg("No se pudo retirar el contenido: "+d.error.message);return;}const u=await sb.from("platform_reports").update({status:"resolved"}).eq("id",reportId);if(u.error){msg("Contenido retirado; no se pudo cerrar la denuncia.");return;}msg("Contenido retirado y denuncia resuelta.");await pciAdminLoadReports();}
+async function pciAdminReportStatus(id,status){if(!admin&&!moderator)return;const r=await sb.from("platform_reports").update({status}).eq("id",id);if(r.error){msg("No se pudo actualizar la denuncia.");return;}await pciAdminLoadReports();await pciAdminOverview();}
 async function pciAdminLoadSessions(){
  if(!admin)return;const panel=$("pciAdminPanel");panel.innerHTML="<p>Cargando sesiones…</p>";
  const r=await sb.from("platform_user_sessions").select("*").order("last_seen_at",{ascending:false}).limit(100);
@@ -350,7 +352,7 @@ document.addEventListener("keydown",e=>{
  if($("sidebar").classList.contains("open")){$("sidebar").classList.remove("open");return;}
  if(navHistory.length)goBack();
 });
-document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;e.preventDefault();show(b.dataset.view);});$("topLogin").onclick=()=>{if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await pciCloseSession();await sb.auth.signOut();user=null;admin=false;navHistory=[];authUI();show("news",false);msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;e.preventDefault();show(b.dataset.view);});$("topLogin").onclick=()=>{if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await pciCloseSession();await sb.auth.signOut();user=null;admin=false;moderator=false;navHistory=[];authUI();show("news",false);msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
 sb.auth.getSession().then(async r=>{user=r.data.session?.user||null;await checkAdmin();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}});sb.auth.onAuthStateChange((_e,s)=>{setTimeout(async()=>{user=s?.user||null;await checkAdmin();authUI();if(user){await pciEnsurePlatformProfile();await pciLoadAccountStatus();pciTrackSession();}else{pciAccountRestricted=null;}},0);});load();sb.channel("pc-news-live").on("postgres_changes",{event:"*",schema:"public",table:"platform_news"},load).subscribe();setInterval(()=>{if(!document.hidden)load();},60000);
 </script>
 <script>
@@ -367,7 +369,7 @@ function show(v,push=true){
  if(!publicViews.includes(v)&&!protectedViews.includes(v))return;
  // Cierra el menú antes de solicitar autenticación o permisos.
  $("sidebar").classList.remove("open");
- if(v==="admin"&&!admin){pciPendingView="admin";$("loginModal").classList.add("show");return;}
+ if(v==="admin"&&!admin&&!moderator){pciPendingView="admin";$("loginModal").classList.add("show");return;}
  if(!publicViews.includes(v)&&!pciNeedUser(v))return;
  if(push&&view!==v)navHistory.push(view);
  view=v;
