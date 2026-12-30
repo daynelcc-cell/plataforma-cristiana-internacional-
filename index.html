@@ -3340,7 +3340,7 @@ async function adminLoadBridgeNews(){
    <input id="bridgeNewsTitle" class="field" maxlength="160" placeholder="Título del aviso" style="margin:6px 0 10px">
    <label class="tiny muted">Resumen</label>
    <textarea id="bridgeNewsContent" class="field" rows="4" maxlength="1800" placeholder="Resumen breve sin precios, tasas ni tarifas" style="margin:6px 0 10px"></textarea>
-   <div class="form-row"><button class="btn" onclick="adminSaveBridgeNews()"><i class="fa-solid fa-floppy-disk"></i> Publicar / guardar</button><button class="btn secondary" onclick="adminClearBridgeNews()">Nuevo</button><button class="btn secondary" onclick="adminCreateAnnouncement()"><i class="fa-solid fa-bullhorn"></i> Aviso general</button></div>
+   <div class="form-row"><button class="btn" onclick="adminSaveBridgeNews()"><i class="fa-solid fa-floppy-disk"></i> Publicar / guardar</button><button class="btn secondary" onclick="adminClearBridgeNews()">Nuevo</button></div>
    <p class="tiny muted" style="margin-top:8px">No introduzcas precios, tasas de cambio, tarifas de vuelos, importes de remesas ni recargas.</p>
   </div>
   <div id="adminBridgeNewsList"><p class="tiny muted">Cargando publicaciones…</p></div>`;
@@ -3385,31 +3385,6 @@ async function adminDeleteBridgeNews(id){
  const {error}=await sb.from("platform_news").delete().eq("id",id);
  if(error){showToast("No se pudo eliminar: "+error.message);return;}
  showToast("Publicación eliminada.");await loadAnnouncements();await adminRefreshBridgeNewsList();
-}
-
-async function adminCreateAnnouncement() {
- if (!isAdmin()) return;
-
- const title = prompt("Título del aviso:");
- if (!title?.trim()) return;
-
- const content = prompt("Contenido del aviso:");
- if (!content?.trim()) return;
-
- const { error } = await sb
-  .from("bridge_announcements")
-  .insert({
-   title: title.trim(),
-   content: content.trim()
-  });
-
- if (error) {
-  showToast("No se pudo publicar el aviso: " + error.message);
-  return;
- }
-
- showToast("Aviso publicado.");
- await loadAnnouncements();
 }
 
 /* TECLADO: enviar con Enter, retroceder con Escape */
