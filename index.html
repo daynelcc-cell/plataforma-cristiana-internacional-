@@ -70,7 +70,7 @@ body{background:radial-gradient(ellipse at 75% -15%,rgba(35,83,133,.18),transpar
 <button data-view="profile"><i class="fa-solid fa-user"></i> Mi perfil</button>
 <button data-view="settings"><i class="fa-solid fa-gear"></i> Configuración</button>
 <div class="nav-label">ADMINISTRACIÓN</div><button data-view="admin"><i class="fa-solid fa-user-shield"></i> Administrador</button></nav><div class="sidebar-bottom"><button class="btn secondary hidden" id="logout" style="width:100%">Cerrar sesión</button></div></aside>
-<main class="main"><header class="topbar"><div><button class="btn secondary mobile" id="menu">☰</button> <strong id="pageTitle">Actualidad cristiana internacional</strong></div><div><button class="btn secondary" id="theme">Tema</button> <button class="btn" id="topLogin">Acceder</button> <button class="btn danger hidden" id="topLogout">Cerrar sesión</button></div></header>
+<main class="main"><header class="topbar"><div><button class="btn secondary hidden" id="backBtn" title="Volver" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button> <button class="btn secondary mobile" id="menu">☰</button> <strong id="pageTitle">Actualidad cristiana internacional</strong></div><div><button class="btn secondary" id="theme">Tema</button> <button class="btn" id="topLogin">Acceder</button> <button class="btn danger hidden" id="topLogout">Cerrar sesión</button></div></header>
 <div class="content"><section id="newsView"><div class="section-head"><div><h1>Actualidad cristiana internacional</h1><p>Noticias del movimiento apostólico y pentecostal, iglesias, misiones y acontecimientos cristianos.</p></div><span class="tag" id="stamp">ACTUALIZANDO</span></div><div class="group" id="impSection"><h2>Noticias importantes</h2><div class="grid" id="importantNews"><div class="empty">Cargando noticias…</div></div></div><div class="group" id="normalSection"><h2>Noticias normales</h2><div class="grid" id="normalNews"><div class="empty">Cargando noticias…</div></div></div></section>
 <section id="adminView" class="hidden"><div class="section-head"><div><h1>Panel administrador</h1><p>Publica y gestiona únicamente noticias cristianas.</p></div><span class="tag">ACCESO RESTRINGIDO</span></div><div class="card"><h3 id="formTitle">Publicar noticia</h3><input id="newsId" type="hidden"><label class="tag">Categoría</label><select class="field" id="category"><option value="IMPORTANT">Noticia importante</option><option value="NORMAL">Noticia normal</option></select><label class="tag">Título</label><input class="field" id="title" maxlength="180" placeholder="Título de la noticia"><label class="tag">Contenido y fuente</label><textarea class="field" id="content" maxlength="5000" placeholder="Resumen y enlace de la fuente"></textarea><button class="btn" id="save">Publicar noticia</button> <button class="btn secondary" id="clear">Nueva</button></div><div class="card" style="margin-top:14px"><h3>Publicaciones y archivo</h3><div id="adminList">Cargando…</div></div></section>
 <section class="extraView hidden" id="view-home"><div class="section-head"><div><h1>Muro social</h1><p>Comparte reflexiones, noticias y publicaciones con la comunidad.</p></div></div><div class="card"><textarea class="field" id="postText" placeholder="¿Qué deseas compartir?" maxlength="4000"></textarea><button class="btn" onclick="pciCreatePost()">Publicar</button></div><div id="postFeed" style="margin-top:14px"></div></section>
@@ -104,12 +104,12 @@ if("caches" in window){caches.keys().then(keys=>keys.filter(key=>key.includes("p
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sb=window.supabase.createClient("https://lwgeillycitljubenzhv.supabase.co","sb_publishable_LaA2IPL1J_IWAH0CVMUcBQ_j-BZa2pe",{auth:{storageKey:"pci_independent_auth_v1",persistSession:true}});
-const $=id=>document.getElementById(id);let user=null,admin=false,view="news";
+const $=id=>document.getElementById(id);let user=null,admin=false,view="news",navHistory=[];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2800);}
 async function checkAdmin(){if(!user){admin=false;return;}const r=await sb.rpc("is_admin");admin=!r.error&&r.data===true;}
 function authUI(){$("logout").classList.toggle("hidden",!admin);$("topLogout").classList.toggle("hidden",!admin);$("topLogin").textContent=admin?"Panel administrador":"Administrador";}
-function show(v){$("sidebar").classList.remove("open");if(v==="admin"&&!admin){$("loginModal").classList.add("show");return;}view=v;$("newsView").classList.toggle("hidden",v==="admin");$("adminView").classList.toggle("hidden",v!=="admin");$("pageTitle").textContent=v==="admin"?"Panel administrador":"Actualidad cristiana internacional";document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("sidebar").classList.remove("open");if(v==="admin")adminLoad();if(v==="important")$("impSection").scrollIntoView({behavior:"smooth"});if(v==="normal")$("normalSection").scrollIntoView({behavior:"smooth"});}
+
 function links(s){return esc(s).replace(/https?:\/\/[^\s<]+/g,u=>'<a target="_blank" rel="noopener" href="'+u.replace(/[),.;!?]+$/,"")+'">Consultar fuente</a>');}
 function render(rows){for(const [cat,id] of [["IMPORTANT","importantNews"],["NORMAL","normalNews"]]){const arr=rows.filter(x=>x.category===cat);$(id).innerHTML=arr.length?arr.map(n=>'<article class="card news"><div class="meta"><span class="tag">'+(cat==="IMPORTANT"?"NOTICIA IMPORTANTE":"NOTICIA")+'</span><span>'+new Date(n.created_at).toLocaleDateString("es-ES")+'</span></div><h3>'+esc(n.title)+'</h3><p>'+links(n.content)+'</p></article>').join(""):'<div class="empty">Todavía no hay noticias publicadas.</div>';}$("stamp").textContent="ACTUALIZADO · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});}
 async function load(){const r=await sb.from("platform_news").select("id,category,title,content,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(100);if(r.error){$("importantNews").innerHTML='<div class="empty">No se pudieron cargar las noticias.</div>';$("normalNews").innerHTML="";return;}render(r.data||[]);}
@@ -120,7 +120,9 @@ async function editNews(id){const r=await sb.from("platform_news").select("*").e
 async function toggleNews(id,on){const r=await sb.from("platform_news").update({is_active:on,updated_at:new Date().toISOString()}).eq("id",id);if(r.error){msg("No se pudo actualizar.");return;}await load();await adminLoad();msg(on?"Noticia reactivada.":"Noticia archivada.");}
 async function removeNews(id){if(!confirm("¿Eliminar definitivamente esta noticia?"))return;const r=await sb.from("platform_news").delete().eq("id",id);if(r.error){msg("No se pudo eliminar.");return;}await load();await adminLoad();msg("Noticia eliminada.");}
 async function login(){const r=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error){$("error").textContent="No se pudo iniciar sesión. Revisa los datos.";return;}user=r.data.user;await checkAdmin();if(!admin){await sb.auth.signOut();user=null;$("error").textContent="Esta cuenta no tiene permisos de administrador.";return;}$("loginModal").classList.remove("show");authUI();show("admin");}
-$("menu").onclick=()=>$("sidebar").classList.toggle("open");document.addEventListener("click",e=>{if($("sidebar").classList.contains("open")&&!$("sidebar").contains(e.target)&&!e.target.closest("#menu"))$("sidebar").classList.remove("open");});
+$("menu").onclick=()=>$("sidebar").classList.toggle("open");
+document.addEventListener("click",e=>{if($("sidebar").classList.contains("open")&&!$("sidebar").contains(e.target)&&!e.target.closest("#menu"))$("sidebar").classList.remove("open");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("sidebar").classList.remove("open");});
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));$("topLogin").onclick=()=>{if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await sb.auth.signOut();user=null;admin=false;authUI();show("news");msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
 sb.auth.getSession().then(async r=>{user=r.data.session?.user||null;await checkAdmin();authUI();});sb.auth.onAuthStateChange((_e,s)=>{setTimeout(async()=>{user=s?.user||null;await checkAdmin();authUI();},0);});load();sb.channel("pc-news-live").on("postgres_changes",{event:"*",schema:"public",table:"platform_news"},load).subscribe();setInterval(()=>{if(!document.hidden)load();},60000);
 </script>
@@ -129,20 +131,30 @@ let pciPendingView="home",pciSelectedChat=null,pciScanStream=null;
 const pciEsc=v=>String(v??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 function pciCard(title,body,meta=""){return '<article class="card" style="margin:10px 0"><div class="meta">'+pciEsc(meta)+'</div><h3>'+pciEsc(title)+'</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+pciEsc(body)+'</p></article>'}
 function pciNeedUser(v){if(!user){pciPendingView=v;$("loginModal").classList.add("show");return false;}return true;}
-function show(v){
+function show(v,push=true){
+ const publicViews=["news","important","normal"];
+ const protectedViews=["home","stories","people","chats","groups","saved","communities","events","discover","market","jobs","services","coupons","ai","scanner","notes","security","privacy","reputation","stats","profile","settings","admin"];
+ if(!publicViews.includes(v)&&!protectedViews.includes(v))return;
  if(v==="admin"&&!admin){pciPendingView="admin";$("loginModal").classList.add("show");return;}
- if(!["news","important","normal","admin"].includes(v)&&!pciNeedUser(v))return;
- view=v;$("sidebar").classList.remove("open");
- $("newsView").classList.toggle("hidden",!["news","important","normal"].includes(v));
+ if(!publicViews.includes(v)&&!pciNeedUser(v))return;
+ if(push&&view!==v)navHistory.push(view);
+ view=v;
+ $("sidebar").classList.remove("open");
+ $("newsView").classList.toggle("hidden",!publicViews.includes(v));
  $("adminView").classList.toggle("hidden",v!=="admin");
  document.querySelectorAll(".extraView").forEach(x=>x.classList.add("hidden"));
  const extra=$("view-"+v);if(extra)extra.classList.remove("hidden");
  $("impSection").classList.toggle("hidden",v==="normal");
  $("normalSection").classList.toggle("hidden",v==="important");
- $("pageTitle").textContent=({news:"Actualidad cristiana",important:"Noticias importantes",normal:"Noticias normales",admin:"Administración"})[v]||({home:"Muro social",stories:"Historias",people:"Personas",chats:"Mensajes y chats",groups:"Grupos y comunidades",saved:"Guardados",communities:"Comunidades",events:"Eventos",discover:"Descubrir personas",market:"Mercado",jobs:"Empleo",services:"Servicios",coupons:"Cupones",ai:"Bridge AI",scanner:"Escáner",notes:"Notas",security:"Seguridad",privacy:"Privacidad",reputation:"Reputación",stats:"Estadísticas",profile:"Mi perfil",settings:"Configuración"})[v]||"Plataforma Cristiana Internacional";
+ const titles={news:"Actualidad cristiana",important:"Noticias importantes",normal:"Noticias normales",admin:"Administración",home:"Muro social",stories:"Historias",people:"Personas",chats:"Mensajes y chats",groups:"Grupos y comunidades",saved:"Guardados",communities:"Comunidades",events:"Eventos",discover:"Descubrir personas",market:"Mercado",jobs:"Empleo",services:"Servicios",coupons:"Cupones",ai:"Bridge AI",scanner:"Escáner",notes:"Notas",security:"Seguridad",privacy:"Privacidad",reputation:"Reputación",stats:"Estadísticas",profile:"Mi perfil",settings:"Configuración"};
+ $("pageTitle").textContent=titles[v]||"Plataforma Cristiana Internacional";
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
- if(v==="admin")adminLoad();else if(["news","important","normal"].includes(v))load();else pciLoadView(v);
+ const back=$("backBtn");if(back)back.classList.toggle("hidden",navHistory.length===0);
+ if(v==="admin")adminLoad();else if(publicViews.includes(v))load();else pciLoadView(v);
+ window.scrollTo({top:0,behavior:"instant"});
 }
+function goBack(){const previous=navHistory.pop();if(previous)show(previous,false);else show("news",false);const back=$("backBtn");if(back)back.classList.toggle("hidden",navHistory.length===0);}
+
 function authUI(){
  $("logout").classList.toggle("hidden",!user);$("topLogout").classList.toggle("hidden",!user);
  $("topLogin").textContent=admin?"Administrador":user?"Mi cuenta":"Acceder";
