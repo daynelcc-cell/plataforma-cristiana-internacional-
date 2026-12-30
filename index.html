@@ -134,7 +134,7 @@ document.addEventListener("keydown",e=>{
  if($("sidebar").classList.contains("open")){$("sidebar").classList.remove("open");return;}
  if(navHistory.length)goBack();
 });
-document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));$("topLogin").onclick=()=>{if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await sb.auth.signOut();user=null;admin=false;navHistory=[];authUI();show("news",false);msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;e.preventDefault();show(b.dataset.view);});$("topLogin").onclick=()=>{if(user){show("profile");}else{pciPendingView="home";$("loginModal").classList.add("show");}};$("cancel").onclick=()=>$("loginModal").classList.remove("show");$("login").onclick=login;$("save").onclick=saveNews;$("clear").onclick=reset;async function logoutAdmin(){await sb.auth.signOut();user=null;admin=false;navHistory=[];authUI();show("news",false);msg("Sesión cerrada.");}$("logout").onclick=logoutAdmin;$("topLogout").onclick=logoutAdmin;$("password").onkeydown=e=>{if(e.key==="Enter")login();};$("theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="light"?"dark":"light";localStorage.setItem("pc_theme",document.body.dataset.theme);};document.body.dataset.theme=localStorage.getItem("pc_theme")||"dark";
 sb.auth.getSession().then(async r=>{user=r.data.session?.user||null;await checkAdmin();authUI();});sb.auth.onAuthStateChange((_e,s)=>{setTimeout(async()=>{user=s?.user||null;await checkAdmin();authUI();},0);});load();sb.channel("pc-news-live").on("postgres_changes",{event:"*",schema:"public",table:"platform_news"},load).subscribe();setInterval(()=>{if(!document.hidden)load();},60000);
 </script>
 <script>
@@ -162,7 +162,7 @@ function show(v,push=true){
  $("pageTitle").textContent=titles[v]||"Plataforma Cristiana Internacional";
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
  const back=$("backBtn");if(back)back.classList.toggle("hidden",navHistory.length===0);
- if(v==="admin")adminLoad();else if(v==="videos"){}else if(publicViews.includes(v))load();else pciLoadView(v);
+ let task;if(v==="admin")task=adminLoad();else if(v==="videos")task=null;else if(publicViews.includes(v))task=load();else task=pciLoadView(v);if(task&&typeof task.catch==="function")task.catch(err=>{const panel=$("view-"+v);if(panel){let note=panel.querySelector(".view-load-error");if(!note){note=document.createElement("div");note.className="empty view-load-error";panel.appendChild(note);}note.textContent="No se pudo cargar este contenido. Comprueba tu conexión e inténtalo de nuevo.";}console.error("Platform view load failed:",v,err);});
  window.scrollTo({top:0,behavior:"instant"});
 }
 function goBack(){const previous=navHistory.pop();if(previous)show(previous,false);else show("news",false);const back=$("backBtn");if(back)back.classList.toggle("hidden",navHistory.length===0);}
