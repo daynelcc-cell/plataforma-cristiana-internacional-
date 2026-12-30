@@ -339,7 +339,7 @@ async function pciAdminLoadSessions(){
 }
 async function pciAdminEndSession(id){if(!admin)return;const r=await sb.from("platform_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString()}).eq("id",id);if(r.error){msg("No se pudo actualizar la sesión.");return;}await pciAdminLoadSessions();}
 async function pciCloseSession(){try{const key=sessionStorage.getItem("pci_session_key");if(key){await sb.from("platform_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString()}).eq("session_key",key);sessionStorage.removeItem("pci_session_key");}}catch(_){}}
-setInterval(()=>{if(!document.hidden&&user)pciTrackSession();},60000);
+setInterval(()=>{if(!document.hidden&&user){pciTrackSession();pciLoadAccountStatus().then(ok=>{if(!ok&&pciAccountRestricted){msg(pciAccountRestrictionReason||"El acceso a esta cuenta está restringido.");if(!["news","important","normal","videos","tools"].includes(view))show("news",false);}});}},60000);
 async function pciTrackSession(){
  if(!user)return;try{let key=sessionStorage.getItem("pci_session_key");if(!key){key=crypto.randomUUID();sessionStorage.setItem("pci_session_key",key);}
  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),payload={session_key:key,user_id:user.id,session_label:mobile?"Dispositivo móvil":"Navegador de escritorio",device_info:navigator.userAgent.slice(0,240),last_seen_at:new Date().toISOString(),is_active:true};
