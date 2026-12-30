@@ -143,8 +143,17 @@ async function pciLoadView(v){
 }
 async function pciLoadPosts(){
  const r=await sb.from("platform_posts").select("id,user_id,content,created_at").eq("visibility","public").order("created_at",{ascending:false}).limit(50);
- $("postFeed").innerHTML=r.error?"No se pudieron cargar publicaciones.":(r.data||[]).map(p=>'<article class="card" style="margin:10px 0"><div class="meta">Comunidad · '+new Date(p.created_at).toLocaleString("es-ES")+'</div><p style="white-space:pre-wrap">'+pciEsc(p.content)+'</p><button class="btn secondary small" onclick="pciSaveItem(\'post\',\''+p.id+'\')">Guardar</button></article>').join("")||'<div class="empty">Todavía no hay publicaciones.</div>';
+ if(r.error){$("postFeed").textContent="No se pudieron cargar publicaciones.";return;}
+ const posts=r.data||[];if(!posts.length){$("postFeed").innerHTML='<div class="empty">Todavía no hay publicaciones.</div>';return;}
+ const ids=posts.map(p=>p.id);const cr=await sb.from("platform_comments").select("id,post_id,user_id,content,created_at").in("post_id",ids).order("created_at",{ascending:true});
+ const comments=cr.data||[];
+ $("postFeed").innerHTML=posts.map(p=>{
+  const cs=comments.filter(x=>x.post_id===p.id).map(x=>'<p class="tiny" style="border-top:1px solid var(--line);padding-top:7px">'+pciEsc(x.content)+'</p>').join("");
+  return '<article class="card" style="margin:10px 0"><div class="meta">Comunidad · '+new Date(p.created_at).toLocaleString("es-ES")+'</div><p style="white-space:pre-wrap">'+pciEsc(p.content)+'</p><div class="post-actions"><button onclick="pciLikePost(\''+p.id+'\')"><i class="fa-regular fa-heart"></i> Me gusta</button><button onclick="pciSaveItem(\'post\',\''+p.id+'\')"><i class="fa-regular fa-bookmark"></i> Guardar</button></div><div style="margin-top:8px">'+cs+'<textarea class="field" id="pci-comment-'+p.id+'" rows="2" placeholder="Escribe un comentario"></textarea><button class="btn secondary small" onclick="pciComment(\''+p.id+'\')">Comentar</button></div></article>';
+ }).join("");
 }
+async function pciLikePost(id){const q=await sb.from("platform_reactions").select("id").eq("post_id",id).eq("user_id",user.id).maybeSingle();if(q.data){const d=await sb.from("platform_reactions").delete().eq("id",q.data.id);if(d.error){msg("No se pudo actualizar la reacción.");return;}}else{const i=await sb.from("platform_reactions").insert({post_id:id,user_id:user.id,reaction:"like"});if(i.error){msg("No se pudo registrar la reacción.");return;}}pciLoadPosts();}
+async function pciComment(id){const el=$("pci-comment-"+id),content=el?.value.trim();if(!content)return;const r=await sb.from("platform_comments").insert({post_id:id,user_id:user.id,content});if(r.error){msg("No se pudo publicar el comentario.");return;}pciLoadPosts();}
 async function pciCreatePost(){const content=$("postText").value.trim();if(!content)return;const r=await sb.from("platform_posts").insert({user_id:user.id,content,visibility:"public"});if(r.error){msg("No se pudo publicar: "+r.error.message);return;}$("postText").value="";await pciLoadPosts();msg("Publicación creada.");}
 async function pciLoadStories(){const r=await sb.from("platform_stories").select("content,created_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});$("storyFeed").innerHTML=r.error?"No se pudieron cargar historias.":(r.data||[]).map(x=>pciCard("Historia",x.content||"",new Date(x.created_at).toLocaleString("es-ES"))).join("")||'<div class="empty">No hay historias activas.</div>';}
 async function pciCreateStory(){const content=$("storyText").value.trim();if(!content)return;const r=await sb.from("platform_stories").insert({user_id:user.id,content});if(r.error){msg("No se pudo publicar la historia.");return;}$("storyText").value="";pciLoadStories();}
