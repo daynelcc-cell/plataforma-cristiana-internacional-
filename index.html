@@ -50,6 +50,12 @@ body{background:radial-gradient(ellipse at 75% -15%,rgba(35,83,133,.18),transpar
 .sidebar>.sidebar-bottom #logout.hidden{display:none!important}
 @media(max-width:800px){.sidebar{height:100dvh;max-height:100dvh;padding-bottom:0}.sidebar>.nav{scrollbar-width:thin}.sidebar>.sidebar-bottom{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
 
+
+/* Ajuste de cierre de sesión y controles superiores en pantallas estrechas */
+.topbar>div:last-child{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+#topLogout{white-space:nowrap;margin:0}
+@media(max-width:800px){.topbar>div:last-child{width:100%;justify-content:flex-start;gap:7px}.topbar>div:last-child>*{flex:0 0 auto}#topLogout{margin-left:auto}}
+@media(max-width:420px){.topbar>div:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.topbar>div:last-child>*{width:100%;min-width:0}#topLogout{margin-left:0}}
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><i class="fa-solid fa-globe"></i><div><strong>PLATAFORMA CRISTIANA INTERNACIONAL</strong><small>NOTICIAS · FE · MISIÓN</small></div></div><nav class="nav"><div class="nav-label">PLATAFORMA</div>
 <button data-view="home"><i class="fa-solid fa-house"></i> Muro social</button>
