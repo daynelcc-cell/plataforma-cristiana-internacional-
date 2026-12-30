@@ -996,7 +996,7 @@ function setupAppManifest() {
     }).catch(() => {});
   }
   if ("caches" in window) {
-    caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("platforma-cristiana-")).map(key => caches.delete(key)))).catch(() => {});
+    caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("plataforma-cristiana-") || key.startsWith("platforma-cristiana-")).map(key => caches.delete(key)))).catch(() => {});
   }
 }
 
@@ -3261,7 +3261,7 @@ async function adminLoadBridgeNews(){
  if(!isAdmin())return;
  const panel=$("adminPanel");
  panel.innerHTML=`
-  <div class="section-head"><div><h3>Noticias y avisos BRIDGE</h3><p class="tiny muted">Administra resúmenes de BRIDGE AL DÍA. Las noticias completas permanecen en YOUR BRIDGE HOME.</p></div><button class="btn small secondary" onclick="adminLoadBridgeNews()"><i class="fa-solid fa-rotate"></i> Actualizar</button></div>
+  <div class="section-head"><div><h3>Noticias de la Plataforma Cristiana</h3><p class="tiny muted">Administra las noticias públicas. Las publicaciones archivadas permanecen guardadas y puedes reactivarlas cuando lo necesites.</p></div><button class="btn small secondary" onclick="adminLoadBridgeNews()"><i class="fa-solid fa-rotate"></i> Actualizar</button></div>
   <div class="card" style="padding:16px;margin-bottom:14px">
    <input type="hidden" id="bridgeNewsId">
    <label class="tiny muted">Categoría</label>
@@ -3286,7 +3286,15 @@ async function adminRefreshBridgeNewsList(){
  const {data,error}=await sb.from("platform_news").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){host.innerHTML='<p class="tiny muted">No se pudieron cargar las noticias. Comprueba los permisos de administración.</p>';return;}
  const items=(data||[]).map(item=>({...item,parsed:parseBridgeNewsAnnouncement(item)}));
- host.innerHTML=items.map(item=>`<article class="post" style="margin:8px 0"><strong>${item.parsed.category==="IMPORTANT"?"🚨":"🌍"} ${escapeHTML(item.parsed.title)}</strong><p class="tiny muted">${escapeHTML(item.parsed.content)}</p><small class="muted">${escapeHTML(formatDate(item.created_at))}</small><div class="form-row" style="margin-top:8px"><button class="btn small secondary" onclick="adminEditBridgeNews('${escapeHTML(item.id)}')">Editar</button><button class="btn small danger" onclick="adminDeleteBridgeNews('${escapeHTML(item.id)}')">Eliminar</button></div></article>`).join("")||'<p class="tiny muted">Todavía no hay noticias publicadas.</p>';
+ host.innerHTML=items.map(item=>`<article class="post" style="margin:8px 0"><div class="form-row" style="justify-content:space-between;align-items:center"><strong>${item.parsed.category==="IMPORTANT"?"🚨":"🌍"} ${escapeHTML(item.parsed.title)}</strong><span class="pill">${item.is_active?"Activa":"Archivada"}</span></div><p class="tiny muted">${escapeHTML(item.parsed.content)}</p><small class="muted">${escapeHTML(formatDate(item.created_at))}</small><div class="form-row" style="margin-top:8px"><button class="btn small secondary" onclick="adminEditBridgeNews('${escapeHTML(item.id)}')">Editar</button><button class="btn small ${item.is_active?"secondary":""}" onclick="adminToggleBridgeNewsStatus('${escapeHTML(item.id)}',${!item.is_active})">${item.is_active?"Archivar":"Reactivar"}</button><button class="btn small danger" onclick="adminDeleteBridgeNews('${escapeHTML(item.id)}')">Eliminar</button></div></article>`).join("")||'<p class="tiny muted">Todavía no hay noticias publicadas.</p>';
+}
+async function adminToggleBridgeNewsStatus(id,active){
+ if(!isAdmin())return;
+ const {error}=await sb.from("platform_news").update({is_active:!!active,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){showToast("No se pudo cambiar el estado: "+error.message);return;}
+ showToast(active?"Noticia reactivada y visible para el público.":"Noticia archivada; ya no se mostrará al público.");
+ await loadAnnouncements();
+ await adminRefreshBridgeNewsList();
 }
 async function adminSaveBridgeNews(){
  if(!isAdmin())return;
