@@ -14,7 +14,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then
 if("caches" in window){caches.keys().then(keys=>keys.filter(key=>key.includes("plataforma-cristiana")||key.includes("platforma-cristiana")).forEach(key=>caches.delete(key)));}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const sb=window.supabase.createClient("https://uypowqvwaiaifrbpbhzi.supabase.co","sb_publishable_Q66GEjrlqemGaaeRuQd6XQ_Ik6T_3CW",{auth:{storageKey:"plataforma_cristiana_auth",persistSession:true}});
+const sb=window.supabase.createClient("https://lwgeillycitljubenzhv.supabase.co","sb_publishable_LaA2IPL1J_IWAH0CVMUcBQ_j-BZa2pe",{auth:{storageKey:"pci_independent_auth_v1",persistSession:true}});
 const $=id=>document.getElementById(id);let user=null,admin=false,view="news";
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2800);}
