@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Plataforma Cristiana Internacional",
+  "short_name": "Plataforma Cristiana",
+  "description": "Comunidad, noticias, fe y misión cristiana internacional.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101b2e",
+  "theme_color": "#101b2e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
