@@ -122,6 +122,26 @@ body{background:radial-gradient(ellipse at 75% -15%,rgba(35,83,133,.18),transpar
  .card,.card:before,.btn,.post-actions button{transition:none!important}
  .card{transform:none!important}
 }
+
+/* Corrección global de distribución: botones sin solapamientos ni desbordes */
+button,.btn{box-sizing:border-box;max-width:100%;min-width:0;overflow-wrap:anywhere}
+button{touch-action:manipulation}
+.modal{overflow-y:auto;overscroll-behavior:contain}
+.modal-box{width:min(520px,100%);min-width:0;max-width:100%;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.modal-box .field{display:block;width:100%;min-width:0}
+.auth-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;margin-top:14px}
+.auth-actions button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:50px;margin:0;padding:12px 10px;white-space:normal;text-align:center;line-height:1.25}
+.auth-actions #cancel{grid-column:1/-1}
+.post-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;min-width:0}
+.post-actions button{flex:1 1 125px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){
+ .modal{align-items:flex-start;padding:12px}
+ .modal-box{width:100%;padding:16px}
+ .auth-actions{grid-template-columns:minmax(0,1fr);gap:10px}
+ .auth-actions #cancel{grid-column:auto}
+ .auth-actions button{min-height:48px}
+ .post-actions button{flex:1 1 100%;width:100%}
+}
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><i class="fa-solid fa-globe"></i><div><strong>PLATAFORMA CRISTIANA INTERNACIONAL</strong><small>NOTICIAS · FE · MISIÓN</small></div></div><nav class="nav"><div class="nav-label">PLATAFORMA</div>
 <button data-view="home"><i class="fa-solid fa-house"></i> Muro social</button>
@@ -178,7 +198,7 @@ body{background:radial-gradient(ellipse at 75% -15%,rgba(35,83,133,.18),transpar
 <section class="extraView hidden" id="view-profile"><div class="section-head"><div><h1>Mi perfil</h1><p>Información pública de tu cuenta.</p></div></div><div class="card"><input class="field" id="profileName" placeholder="Nombre visible"><input class="field" id="profileUsername" placeholder="Nombre de usuario"><textarea class="field" id="profileBio" placeholder="Presentación"></textarea><button class="btn" onclick="pciSaveProfile()">Guardar perfil</button></div></section>
 <section class="extraView hidden" id="view-settings"><div class="section-head"><div><h1>Configuración</h1><p>Preferencias de tu cuenta en esta plataforma.</p></div></div><div class="card"><label><input type="checkbox" id="settingCompact"> Interfaz compacta</label><p><label><input type="checkbox" id="settingNotify"> Notificaciones internas</label></p><button class="btn" onclick="pciSaveSettings()">Guardar configuración</button></div></section></div></main>
 <nav class="mobile-tabs" aria-label="Navegación rápida"><button data-view="news" class="active"><i class="fa-solid fa-newspaper"></i><span>Noticias</span></button><button data-view="home"><i class="fa-solid fa-house"></i><span>Muro</span></button><button data-view="chats"><i class="fa-solid fa-comments"></i><span>Chats</span></button><button data-view="people"><i class="fa-solid fa-users"></i><span>Personas</span></button><button data-view="profile"><i class="fa-solid fa-user"></i><span>Perfil</span></button></nav>
-<div class="modal" id="loginModal"><div class="modal-box"><h2>Acceder a la plataforma</h2><label>Correo electrónico</label><input class="field" id="email" type="email"><label>Contraseña</label><input class="field" id="password" type="password"><p id="error" style="color:var(--red);font-size:10px"></p><button class="btn" id="login">Iniciar sesión</button> <button class="btn secondary" id="signupBtn">Crear cuenta</button> <button class="btn secondary" id="cancel">Cancelar</button></div></div><div class="toast" id="toast"></div>
+<div class="modal" id="loginModal"><div class="modal-box"><h2>Acceder a la plataforma</h2><label for="email">Correo electrónico</label><input class="field" id="email" type="email" autocomplete="email"><label for="password">Contraseña</label><input class="field" id="password" type="password" autocomplete="current-password"><p id="error" role="alert" style="color:var(--red);font-size:12px"></p><div class="auth-actions"><button class="btn" id="login">Iniciar sesión</button><button class="btn secondary" id="signupBtn">Crear cuenta</button><button class="btn secondary" id="cancel">Cancelar</button></div></div></div><div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sb=window.supabase.createClient("https://lwgeillycitljubenzhv.supabase.co","sb_publishable_LaA2IPL1J_IWAH0CVMUcBQ_j-BZa2pe",{auth:{storageKey:"pci_independent_auth_v1",persistSession:true}});
