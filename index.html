@@ -2939,10 +2939,14 @@ async function loadSaved() {
 /* AVISOS */
 
 function parseBridgeNewsAnnouncement(item){
- const raw=String(item.title||"");
- const match=raw.match(/^BRIDGE_NEWS\|(IMPORTANT|NORMAL)\|(.*)$/);
- if(!match)return null;
-  return {id:item.id,category:item.category||match[1],title:item.title||match[2]||"Información cristiana",content:item.content||"",created_at:item.created_at};
+  const category=String(item.category||"").toUpperCase();
+  if(category==="IMPORTANT"||category==="NORMAL"){
+   return {id:item.id,category,title:item.title||"Información cristiana",content:item.content||"",created_at:item.created_at};
+  }
+  const raw=String(item.title||"");
+  const match=raw.match(/^BRIDGE_NEWS\|(IMPORTANT|NORMAL)\|(.*)$/);
+  if(!match)return null;
+  return {id:item.id,category:match[1],title:match[2]||"Información cristiana",content:item.content||"",created_at:item.created_at};
 }
 function bridgeChatNewsText(value){
  return String(value||"")
