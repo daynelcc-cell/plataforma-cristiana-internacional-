@@ -311,7 +311,7 @@ async function pciAdminSetStatus(id,action){
  if(r.error){msg("No se pudo aplicar la medida: "+r.error.message);return;}msg("Estado de la cuenta actualizado.");await pciAdminLoadUsers();await pciAdminOverview();
 }
 async function pciAdminSetRole(id,role){if(!admin)return;if(!confirm("¿Confirmas el cambio de permisos?"))return;const r=await sb.rpc("platform_admin_set_user_role",{p_target:id,p_role:role});if(r.error){msg("No se pudo cambiar el rol: "+r.error.message);return;}msg("Permisos actualizados.");await pciAdminLoadModerators();}
-async function pciAdminDeleteUser(id){if(!admin||!id)return;if(!confirm("Esta acción retira el perfil y el acceso a Plataforma Cristiana. No elimina ni modifica cuentas de otros servicios. ¿Continuar?"))return;const r=await sb.rpc("platform_admin_delete_user",{p_target:id});if(r.error){msg("No se pudo eliminar: "+r.error.message);return;}msg("Cuenta retirada de Plataforma Cristiana.");await pciAdminLoadUsers();await pciAdminOverview();}
+async function pciAdminDeleteUser(id){if(!admin||!id)return;if(!confirm("Esta acción desactiva el acceso a Plataforma Cristiana y conserva el registro administrativo. No elimina ni modifica cuentas ni datos de otros servicios. ¿Continuar?"))return;const r=await sb.rpc("platform_admin_delete_user",{p_target:id});if(r.error){msg("No se pudo eliminar: "+r.error.message);return;}msg("Cuenta retirada de Plataforma Cristiana.");await pciAdminLoadUsers();await pciAdminOverview();}
 async function pciAdminLoadModerators(){
  if(!admin)return;const panel=$("pciAdminPanel"),r=await sb.rpc("platform_admin_list_users");if(r.error){panel.textContent="No se pudo cargar el equipo de moderación.";return;}
  const team=(r.data||[]).filter(x=>x.role==="moderator");
