@@ -221,7 +221,7 @@ button{touch-action:manipulation}
 #view-videos .video-card{padding:12px;border:1px solid rgba(101,173,255,.3);border-radius:17px;background:linear-gradient(155deg,#1b3152,#101d32);min-width:0}
 #view-videos .video-card h3{font-size:16px;line-height:1.45;margin:12px 2px 5px}
 #view-videos .video-card .video-frame{margin-top:9px}
-#view-videos .video-note{margin-top:18px;padding:13px 15px;border-left:3px solid #d8b15d;background:#d8b15d12;border-radius:0 12px 12px 0;color:#c4d0df;font-size:12px;line-height:1.7}
+#view-videos .yesenia-section{margin:22px 0 30px;padding:18px;border:1px solid rgba(101,173,255,.34);border-radius:20px;background:linear-gradient(145deg,#142a47,#0e1a2c)}#view-videos .yesenia-preview{display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 78% 18%,rgba(101,173,255,.36),transparent 35%),linear-gradient(135deg,#284e79,#10233d 72%,#0b1729);border:1px solid #65adff88;color:#fff;text-align:center}#view-videos .yesenia-preview:before{content:"";position:absolute;inset:8px;border:1px solid #ffffff30;border-radius:10px;pointer-events:none}#view-videos .yesenia-preview-title{max-width:90%;font-size:clamp(14px,2.4vw,20px);line-height:1.35;font-weight:900;letter-spacing:.7px;text-shadow:0 3px 14px #000b}#view-videos .yesenia-preview .video-play{z-index:2}#view-videos .yesenia-grid{margin-top:12px}@media(max-width:700px){#view-videos .yesenia-section{padding:13px}.yesenia-grid .video-card{padding:12px}}#view-videos .video-note{margin-top:18px;padding:13px 15px;border-left:3px solid #d8b15d;background:#d8b15d12;border-radius:0 12px 12px 0;color:#c4d0df;font-size:12px;line-height:1.7}
 #view-videos .video-channel{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 15px;margin-top:16px;border-radius:12px;background:linear-gradient(145deg,#65adff,#0754c7);color:white;text-decoration:none;font-size:12px;font-weight:800}
  #view-videos .video-direct{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin:9px 2px 2px;padding:9px 12px;border:1px solid #65adff88;border-radius:10px;background:#1677ff1c;color:#cfe5ff;text-decoration:none;font-size:12px;font-weight:800}#view-videos .video-direct:hover{background:#1677ff38;color:#fff}
 @media(max-width:700px){#view-videos .video-featured{grid-template-columns:minmax(0,1fr)}#view-videos .video-grid{grid-template-columns:minmax(0,1fr)}#view-videos .video-feature-copy{padding:2px 4px 6px}#view-videos .video-play{width:58px;height:58px;font-size:21px}}
@@ -242,7 +242,45 @@ button{touch-action:manipulation}
  <p>Predicaciones y enseñanzas seleccionadas para la comunidad de Plataforma Cristiana Internacional. Reproduce el mensaje, dedica unos minutos a reflexionar y comparte el contenido.</p>
  <div class="video-brand">CONTENIDO DE YOUR BRIDGE HOME · PLATAFORMA CRISTIANA INTERNACIONAL</div>
  <a class="video-channel" href="https://www.youtube.com/channel/UCVbexBotw4uhvUqtPaag_8A" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Ver canal oficial</a>
+
 </div>
+<section class="yesenia-section" aria-labelledby="yeseniaVideosTitle">
+ <div class="section-head"><div><span class="video-kicker"><i class="fa-brands fa-youtube"></i> CANAL OFICIAL · YESENIA THEN</span><h2 id="yeseniaVideosTitle" style="margin:9px 0 6px">Predicaciones recientes que inspiran</h2><p>Una selección de cinco publicaciones recientes del canal oficial. Toca una portada para reproducirla aquí.</p></div></div>
+ <div class="video-grid yesenia-grid">
+  <article class="video-card">
+   <span class="video-label">MÁS RECIENTE · 1</span>
+   <button class="video-frame yesenia-preview" type="button" aria-label="Reproducir Maratón Discipulados 2026" onclick="pciPlayYesenia(this,1)"><span class="yesenia-preview-title">MARATÓN<br>DISCIPULADOS 2026</span><span class="video-play"><i class="fa-solid fa-play"></i></span></button>
+   <h3>Maratón Discipulados 2026</h3><p>Pastora Yesenia Then · Canal oficial</p>
+   <a class="video-direct" href="https://www.youtube.com/playlist?list=UUTH3q0ihUsEi5kGYdEOy_Tg&index=1" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Abrir en YouTube</a>
+  </article>
+  <article class="video-card">
+   <span class="video-label">MENSAJE RECIENTE · 2</span>
+   <button class="video-frame yesenia-preview" type="button" aria-label="Reproducir El mejor de los regalos" onclick="pciPlayYesenia(this,2)"><span class="yesenia-preview-title">EL MEJOR<br>DE LOS REGALOS</span><span class="video-play"><i class="fa-solid fa-play"></i></span></button>
+   <h3>El mejor de los regalos</h3><p>Pastora Yesenia Then · Canal oficial</p>
+   <a class="video-direct" href="https://www.youtube.com/playlist?list=UUTH3q0ihUsEi5kGYdEOy_Tg&index=2" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Abrir en YouTube</a>
+  </article>
+  <article class="video-card">
+   <span class="video-label">MENSAJE RECIENTE · 3</span>
+   <button class="video-frame yesenia-preview" type="button" aria-label="Reproducir Dios sabe frente a qué valle estás" onclick="pciPlayYesenia(this,3)"><span class="yesenia-preview-title">DIOS SABE<br>FRENTE A QUÉ VALLE ESTÁS</span><span class="video-play"><i class="fa-solid fa-play"></i></span></button>
+   <h3>Dios sabe frente a qué valle estás</h3><p>Pastora Yesenia Then · Palm Beach, Florida</p>
+   <a class="video-direct" href="https://www.youtube.com/playlist?list=UUTH3q0ihUsEi5kGYdEOy_Tg&index=3" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Abrir en YouTube</a>
+  </article>
+  <article class="video-card">
+   <span class="video-label">MENSAJE RECIENTE · 4</span>
+   <button class="video-frame yesenia-preview" type="button" aria-label="Reproducir Cómo saber si vas en la dirección correcta" onclick="pciPlayYesenia(this,4)"><span class="yesenia-preview-title">CÓMO SABER SI VAS<br>EN LA DIRECCIÓN CORRECTA</span><span class="video-play"><i class="fa-solid fa-play"></i></span></button>
+   <h3>Cómo saber si vas en la dirección correcta</h3><p>Pastora Yesenia Then · Canal oficial</p>
+   <a class="video-direct" href="https://www.youtube.com/playlist?list=UUTH3q0ihUsEi5kGYdEOy_Tg&index=4" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Abrir en YouTube</a>
+  </article>
+  <article class="video-card">
+   <span class="video-label">MENSAJE RECIENTE · 5</span>
+   <button class="video-frame yesenia-preview" type="button" aria-label="Reproducir Cuidado con este enemigo peligroso" onclick="pciPlayYesenia(this,5)"><span class="yesenia-preview-title">CUIDADO CON ESTE<br>ENEMIGO PELIGROSO</span><span class="video-play"><i class="fa-solid fa-play"></i></span></button>
+   <h3>Cuidado con este enemigo peligroso</h3><p>Pastora Yesenia Then · Canal oficial</p>
+   <a class="video-direct" href="https://www.youtube.com/playlist?list=UUTH3q0ihUsEi5kGYdEOy_Tg&index=5" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Abrir en YouTube</a>
+  </article>
+ </div>
+ <div class="video-note"><strong>Créditos audiovisuales:</strong> Estos videos se reproducen desde la lista de publicaciones del canal oficial de Yesenia Then. La selección se presenta como contenido audiovisual de Plataforma Cristiana Internacional, propiedad de YOUR BRIDGE HOME. Los derechos pertenecen a sus titulares; no se afirma patrocinio ni respaldo de la predicadora o su ministerio.</div>
+ <a class="video-channel" href="https://www.youtube.com/@YeseniaThenOficial" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Visitar canal oficial de Yesenia Then</a>
+</section>
 <div class="video-featured">
  <button class="video-frame" type="button" aria-label="Reproducir El Príncipe de Paz" onclick="pciPlayVideo(this,'Q_EbjRtWrEc')">
   <img src="https://i.ytimg.com/vi/Q_EbjRtWrEc/hqdefault.jpg" alt="Vista previa del mensaje El Príncipe de Paz">
@@ -800,4 +838,21 @@ function pciPlayVideo(button,id){
  frame.allowFullscreen=true;
  button.replaceWith(frame);
 }
-</script></body></html>
+<script>
+function pciPlayYesenia(button,index){
+ if(!button||!Number.isInteger(index)||index<1||index>5)return;
+ const wrap=document.createElement("div");
+ wrap.className="video-frame";
+ wrap.setAttribute("aria-label","Reproductor de Yesenia Then");
+ const frame=document.createElement("iframe");
+ frame.title="Predicación de Yesenia Then";
+ frame.src="https://www.youtube-nocookie.com/embed/videoseries?list=UUTH3q0ihUsEi5kGYdEOy_Tg&index="+index+"&autoplay=1&rel=0";
+ frame.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0";
+ frame.loading="lazy";
+ frame.referrerPolicy="strict-origin-when-cross-origin";
+ frame.allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share";
+ frame.allowFullscreen=true;
+ wrap.appendChild(frame);
+ button.replaceWith(wrap);
+}
+</script></script></body></html>
