@@ -259,6 +259,17 @@ button,a,input,textarea,select{max-width:100%}
  #pciAdminUsersTable .pci-admin-actions .btn{width:100%;min-width:0;min-height:42px;padding:8px 6px;font-size:11px;white-space:normal;overflow-wrap:anywhere}
 }
 
+
+/* Espacio real de desplazamiento sobre la navegación fija inferior */
+@media(max-width:800px){
+ body{padding-bottom:0!important}
+ .main{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+ .content{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
+ .extraView{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important;scroll-margin-bottom:110px}
+ #view-admin,#pciAdminPanel{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
+ #pciAdminUsersTable tbody tr:last-child{margin-bottom:20px}
+}
+
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><i class="fa-solid fa-globe"></i><div><strong>PLATAFORMA CRISTIANA INTERNACIONAL</strong><small>NOTICIAS · FE · MISIÓN</small></div></div><div class="founder-credit"><strong>Fundador y diseñador</strong><span>Daynel Caminero</span></div><nav class="nav"><div class="nav-label">PLATAFORMA</div>
 <button data-view="home"><i class="fa-solid fa-house"></i> Muro social</button>
