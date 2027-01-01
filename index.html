@@ -151,6 +151,74 @@ button{touch-action:manipulation}
 .news-hero{position:relative;isolation:isolate;box-sizing:border-box;width:100%;height:clamp(270px,34vw,360px);margin:0 0 25px;border:1px solid #d8b15d66;border-radius:19px;overflow:hidden;background:#101b2e;box-shadow:0 14px 36px #0004}.news-hero-track{display:flex;width:100%;height:100%;min-width:0;transition:transform .55s ease;will-change:transform}.news-hero-slide{position:relative;box-sizing:border-box;flex:0 0 100%;width:100%;min-width:0;height:100%;display:flex;align-items:stretch;overflow:hidden;background-size:cover;background-position:center}.news-hero-slide:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#07101bf2 0%,#07101bbd 68%,#07101b55 100%),linear-gradient(0deg,#07101be8,transparent 85%)}.news-hero-copy{position:relative;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-width:0;max-width:760px;padding:clamp(16px,3.5vw,30px) clamp(16px,4vw,32px) 52px;color:white;overflow:hidden}.news-hero-kicker{align-self:flex-start;max-width:100%;box-sizing:border-box;display:inline-block;margin:0 0 9px;padding:6px 10px;border:1px solid #e8c87999;border-radius:30px;color:#ffe4a5;font-size:10px;font-weight:800;letter-spacing:.8px;white-space:nowrap}.news-hero-copy h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin:0 0 8px;font-size:clamp(18px,3vw,27px);line-height:1.25;color:white}.news-hero-copy p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;margin:0;color:#e5eaf2;font-size:13px;line-height:1.45;max-width:650px}.news-hero-dots{position:absolute;right:15px;bottom:13px;z-index:3;display:flex;align-items:center;justify-content:flex-end;gap:7px;max-width:calc(100% - 30px);padding:5px 8px;border-radius:20px;background:#07101b99}.news-hero-dots button{flex:0 0 auto;width:9px;height:9px;padding:0;border:1px solid white;border-radius:50%;background:#ffffff66}.news-hero-dots button.active{width:23px;border-radius:8px;background:var(--gold2);border-color:var(--gold2)}.news-hero-loading{box-sizing:border-box;padding:25px;color:#fff}
 @media(max-width:800px){.founder-credit{margin:0 4px 14px}.news-hero{height:275px;min-height:275px;margin-bottom:20px;border-radius:15px}.news-hero-copy{padding:15px 15px 48px}.news-hero-kicker{font-size:9px;margin-bottom:8px}.news-hero-copy h2{font-size:19px;line-height:1.22;margin-bottom:7px}.news-hero-copy p{font-size:12px;line-height:1.4;-webkit-line-clamp:3}.news-hero-dots{right:10px;bottom:9px;gap:6px}}
 @media(max-width:360px){.news-hero{height:290px;min-height:290px}.news-hero-copy{padding-left:12px;padding-right:12px}.news-hero-copy h2{font-size:17px}.news-hero-copy p{font-size:11px}}
+
+/* Ajuste integral móvil · Plataforma Cristiana Internacional */
+html{width:100%;max-width:100%;overflow-x:clip;scroll-padding-top:76px}
+body{width:100%;max-width:100%;min-width:0;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.main,.content,.extraView,#newsView,.group,.card,.news,.section-head{min-width:0;max-width:100%}
+.content{width:100%;margin-inline:auto}
+img,video,canvas,iframe,svg{max-width:100%}
+p,h1,h2,h3,h4,small,strong,a,span,td,th{overflow-wrap:anywhere}
+button,a,input,textarea,select{max-width:100%}
+.table-wrap{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:800px){
+ body{font-size:14px}
+ .main{width:100%;margin:0}
+ .topbar{width:100%;min-height:58px;height:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}
+ .topbar>div:first-child{display:flex;align-items:center;gap:7px;flex:1 1 100%;min-width:0}
+ .topbar #pageTitle{display:block;flex:1 1 auto;min-width:0;max-width:100%;font-size:clamp(11px,3.2vw,14px);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+ .menu-trigger,.home-trigger{flex:0 0 auto;min-height:40px;padding:0 10px;font-size:10px;letter-spacing:.5px}
+ .content{padding:13px 10px calc(88px + env(safe-area-inset-bottom))}
+ .section-head{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-bottom:15px}
+ .section-head h1{font-size:clamp(19px,5.5vw,24px);line-height:1.28}
+ .section-head p{font-size:13px;line-height:1.6}
+ .section-head>.tag{align-self:flex-start}
+ .group{margin:19px 0}
+ .group h2{font-size:17px;line-height:1.35}
+ .grid,.video-grid{grid-template-columns:minmax(0,1fr)!important;gap:11px}
+ .card{width:100%;padding:14px;border-radius:15px}
+ .card>*{max-width:100%;min-width:0}
+ .card h3,.news h3{font-size:16px;line-height:1.4}
+ .news p{font-size:14px;line-height:1.65}
+ .meta{display:flex;flex-wrap:wrap;gap:6px;line-height:1.45}
+ .news-hero{width:100%;height:auto;min-height:250px;aspect-ratio:1.45/1}
+ .news-hero-copy{padding:14px 13px 45px;max-width:100%}
+ .news-hero-copy h2{font-size:clamp(17px,4.7vw,21px);line-height:1.25}
+ .news-hero-copy p{font-size:12px;line-height:1.45}
+ #ybh-new-year-2027{width:calc(100% - 20px)!important;margin:10px auto 13px!important}
+ #ybh-new-year-2027 img{width:100%;height:auto;object-fit:contain}
+ .video-featured{grid-template-columns:minmax(0,1fr)!important}
+ .video-frame{width:100%;aspect-ratio:16/9}
+ .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .table-wrap table{min-width:680px}
+ .field{width:100%;min-width:0;font-size:16px}
+ .settings-actions{grid-template-columns:minmax(0,1fr)!important}
+ .settings-actions .btn,.pci-admin-actions .btn{width:100%;white-space:normal}
+ .pci-feedback{padding:15px}
+ .pci-feedback form{min-width:0}
+ .mobile-tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:4px;padding-right:4px}
+ .mobile-tabs button{min-width:0;overflow:hidden}
+ .mobile-tabs button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:420px){
+ .topbar{padding:7px 8px}
+ .topbar #pageTitle{font-size:11px}
+ .menu-trigger{gap:5px;padding:0 8px}
+ .content{padding-left:9px;padding-right:9px}
+ .card{padding:13px}
+ .news-hero{min-height:235px;aspect-ratio:1.25/1}
+ .news-hero-copy{padding:12px 11px 43px}
+ .news-hero-copy h2{font-size:17px}
+ .news-hero-copy p{font-size:11px}
+ .mobile-tabs button{font-size:8px}
+}
+@media(max-width:350px){
+ .topbar #pageTitle{font-size:10px}
+ .menu-trigger{font-size:9px;letter-spacing:0}
+ .content{padding-left:7px;padding-right:7px}
+ .mobile-tabs button i{font-size:15px}
+}
+
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><i class="fa-solid fa-globe"></i><div><strong>PLATAFORMA CRISTIANA INTERNACIONAL</strong><small>NOTICIAS · FE · MISIÓN</small></div></div><div class="founder-credit"><strong>Fundador y diseñador</strong><span>Daynel Caminero</span></div><nav class="nav"><div class="nav-label">PLATAFORMA</div>
 <button data-view="home"><i class="fa-solid fa-house"></i> Muro social</button>
