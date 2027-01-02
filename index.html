@@ -515,7 +515,7 @@ button,a,input,textarea,select{max-width:100%}
 <button type="button" onclick="pciAdminTab('notices',this)">Avisos y noticias</button>
 <button type="button" onclick="pciAdminTab('security',this)">Seguridad</button>
 <button type="button" onclick="pciAdminTab('moderators',this)">Moderadores</button>
-<button type="button" onclick="pciAdminTab('sessions',this)">Sesiones</button>
+<button type="button" onclick="pciAdminTab('sessions',this)">Sesiones</button><button type="button" onclick="pciAdminTab('push',this)">Notificaciones Push</button>
 </div>
 <div class="card" id="pciAdminPanel"><p>Centro de control. Selecciona una sección.</p></div>
 <div id="pciAdminNews" class="hidden"><div class="card"><h3 id="formTitle">Publicar noticia</h3><input id="newsId" type="hidden"><label class="tag">Categoría</label><select class="field" id="category"><option value="IMPORTANT">Noticia importante</option><option value="NORMAL">Noticia normal</option><option value="URGENT">Noticia urgente</option></select><label class="tag">Título</label><input class="field" id="title" maxlength="180" placeholder="Título de la noticia"><label class="tag">Contenido y fuente</label><textarea class="field" id="content" maxlength="5000" placeholder="Resumen y enlace de la fuente"></textarea><button class="btn" id="save">Publicar noticia</button> <button class="btn secondary" id="clear">Nueva</button></div><div class="card" style="margin-top:14px"><h3>Publicaciones y archivo</h3><div id="adminList">Cargando…</div></div></div>
@@ -542,7 +542,7 @@ button,a,input,textarea,select{max-width:100%}
 <section class="extraView hidden" id="view-reputation"><div class="section-head"><div><h1>Reputación</h1><p>Actividad y participación en la plataforma.</p></div></div><div class="card" id="reputationInfo"></div></section>
 <section class="extraView hidden" id="view-stats"><div class="section-head"><div><h1>Estadísticas</h1><p>Resumen de tu actividad personal.</p></div></div><div class="grid" id="personalStats"></div></section>
 <section class="extraView hidden" id="view-profile"><div class="section-head"><div><h1>Mi perfil</h1><p>Información pública de tu cuenta.</p></div></div><div class="card"><input class="field" id="profileName" placeholder="Nombre visible"><input class="field" id="profileUsername" placeholder="Nombre de usuario"><textarea class="field" id="profileBio" placeholder="Presentación"></textarea><button class="btn" onclick="pciSaveProfile()">Guardar perfil</button></div></section>
-<section class="extraView hidden" id="view-settings"><div class="section-head"><div><h1>Configuración</h1><p>Preferencias de tu cuenta en esta plataforma.</p></div></div><div class="card"><label><input type="checkbox" id="settingCompact"> Interfaz compacta</label><p><label><input type="checkbox" id="settingNotify"> Notificaciones internas</label></p><button class="btn" onclick="pciSaveSettings()">Guardar configuración</button></div></section></div></main>
+<section class="extraView hidden" id="view-settings"><div class="section-head"><div><h1>Configuración</h1><p>Preferencias de tu cuenta en esta plataforma.</p></div></div><div class="card"><label><input type="checkbox" id="settingCompact"> Interfaz compacta</label><p><label><input type="checkbox" id="settingNotify"> Notificaciones internas</label></p><button class="btn" onclick="pciSaveSettings()">Guardar configuración</button><hr style="border-color:var(--line);margin:18px 0"><h3>Notificaciones en tu dispositivo</h3><p class="tiny">Activa los avisos push para recibir comunicados de la plataforma incluso cuando esté cerrada. Necesitas permitir las notificaciones en el navegador.</p><button class="btn" id="pciPushSubscribe" type="button" onclick="pciEnablePush()">🔔 Activar notificaciones push</button><p class="tiny" id="pciPushSubscribeStatus" role="status"></p></div></section></div></main>
 <nav class="mobile-tabs" aria-label="Navegación rápida"><button data-view="news" class="active"><i class="fa-solid fa-newspaper"></i><span>Noticias</span></button><button data-view="home"><i class="fa-solid fa-house"></i><span>Muro</span></button><button data-view="chats"><i class="fa-solid fa-comments"></i><span>Chats</span></button><button data-view="people"><i class="fa-solid fa-users"></i><span>Personas</span></button><button data-view="profile"><i class="fa-solid fa-user"></i><span>Perfil</span></button></nav>
 <div class="modal" id="loginModal"><div class="modal-box"><h2>Acceder a la plataforma</h2><label for="email">Correo electrónico</label><input class="field" id="email" type="email" autocomplete="email"><label for="password">Contraseña</label><input class="field" id="password" type="password" autocomplete="current-password"><p id="error" role="alert" style="color:var(--red);font-size:12px"></p><div class="auth-actions"><button class="btn" id="login">Iniciar sesión</button><button class="btn secondary" id="signupBtn">Crear cuenta</button><button class="btn secondary" id="cancel">Cancelar</button></div></div></div><div class="toast" id="toast"></div>
 
@@ -608,6 +608,45 @@ async function pciAdminOverview(){
  $(ids[4]).textContent=q[4].error?"—":(q[4].count??0);
  $(ids[5]).textContent=q[5].error?"—":(q[5].count??0);
 }
+const PCI_PUSH_URL="https://lwgeillycitljubenzhv.supabase.co/functions/v1/push-broadcast";
+function pciPushBytes(value){const p=value+"=".repeat((4-value.length%4)%4),raw=atob(p.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,x=>x.charCodeAt(0));}
+async function pciEnablePush(){
+ const button=$("pciPushSubscribe"),status=$("pciPushSubscribeStatus");
+ if(!user){if(status)status.textContent="Inicia sesión para activar las notificaciones.";return;}
+ if(button){button.disabled=true;button.textContent="Activando…";}
+ try{
+  if(!("Notification"in window)||!("serviceWorker"in navigator)||!("PushManager"in window))throw Error("Este navegador no admite notificaciones push. Usa Chrome.");
+  const permission=await Notification.requestPermission();if(permission!=="granted")throw Error("No se concedió el permiso de notificaciones.");
+  const response=await fetch("https://lwgeillycitljubenzhv.supabase.co/functions/v1/push-send",{cache:"no-store"});if(!response.ok)throw Error("No se pudo consultar la configuración push.");
+  const config=await response.json();if(!config.vapid_public)throw Error("La clave pública push no está disponible.");
+  const reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pciPushBytes(config.vapid_public)});
+  const v=sub.toJSON();const {error}=await sb.from("push_subscriptions").upsert({user_id:user.id,endpoint:v.endpoint,p256dh:v.keys?.p256dh,auth:v.keys?.auth,user_agent:navigator.userAgent,app_id:"pci"},{onConflict:"endpoint"});
+  if(error)throw error;if(status)status.textContent="Notificaciones activadas en este dispositivo.";if(button)button.textContent="✓ Notificaciones activadas";msg("Notificaciones push activadas.");
+ }catch(e){if(status)status.textContent=e.message;msg(e.message);}
+ finally{if(button)button.disabled=false;}
+}
+async function pciPushRefresh(){
+ const out=$("pciPushCount");if(out)out.textContent="…";
+ try{const {data,error}=await sb.auth.getSession();const token=data?.session?.access_token;if(error||!token)throw Error("Inicia sesión como administrador.");
+  const r=await fetch(PCI_PUSH_URL+"?app=pci",{headers:{Authorization:"Bearer "+token,apikey:"sb_publishable_LaA2IPL1J_IWAH0CVMUcBQ_j-BZa2pe"},cache:"no-store"});
+  const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo consultar la audiencia.");if(out)out.textContent=String(d.subscribers??0);
+ }catch(e){if(out)out.textContent="—";const s=$("pciPushStatus");if(s)s.textContent=e.message;}
+}
+function pciPushPreview(){const title=$("pciPushTitle")?.value.trim()||"Plataforma Cristiana Internacional",body=$("pciPushBody")?.value.trim()||"Vista previa del comunicado.";alert("VISTA PREVIA\n\n"+title+"\n"+body+"\n\nNo se ha enviado.");}
+async function pciPushSend(){
+ const title=$("pciPushTitle")?.value.trim()||"",body=$("pciPushBody")?.value.trim()||"",url=$("pciPushUrl")?.value.trim()||"./",status=$("pciPushStatus"),button=$("pciPushSendButton");
+ if(!title||!body){if(status)status.textContent="Escribe el título y el mensaje.";return;}
+ if(!confirm("Enviar este aviso a los dispositivos suscritos a Plataforma Cristiana Internacional?\n\n"+title+"\n"+body))return;
+ if(button){button.disabled=true;button.textContent="Enviando…";}
+ try{const {data,error}=await sb.auth.getSession();const token=data?.session?.access_token;if(error||!token)throw Error("Inicia sesión como administrador.");
+  const r=await fetch(PCI_PUSH_URL,{method:"POST",headers:{Authorization:"Bearer "+token,apikey:"sb_publishable_LaA2IPL1_J_IWAH0CVMUcBQ_j-BZa2pe","Content-Type":"application/json"},body:JSON.stringify({app:"pci",title,body,url})});
+  const d=await r.json();if(!r.ok)throw Error(d.error||"El servidor rechazó el envío.");
+  if(status)status.textContent="Envío procesado. Suscripciones: "+d.subscribers_found+". Enviadas: "+d.sent+". Caducadas: "+d.expired_removed+". Fallidas: "+d.failed+".";
+  await pciPushRefresh();
+ }catch(e){if(status)status.textContent="Error: "+e.message;}
+ finally{if(button){button.disabled=false;button.textContent="Enviar a suscritos";}}
+}
 function pciAdminTab(tab,button){
  if(!admin){msg("Esta sección está reservada exclusivamente al administrador.");return;}
  document.querySelectorAll("#pciAdminTabs button").forEach(b=>b.classList.remove("active"));button?.classList.add("active");
@@ -620,6 +659,10 @@ function pciAdminTab(tab,button){
  if(tab==="users"){pciAdminLoadUsers();return;}
  if(tab==="moderation"){pciAdminLoadReports();return;}
  if(tab==="notices"){panel.classList.add("hidden");news.classList.remove("hidden");feedback.classList.remove("hidden");pciAdminLoadNotices();return;}
+ if(tab==="push"){
+  panel.innerHTML='<div class="section-head"><div><h3>🔔 Comunicados push</h3><p>Envía avisos a miembros que aceptaron las notificaciones de Plataforma Cristiana Internacional.</p></div><button class="btn secondary" onclick="pciPushRefresh()">Actualizar</button></div><div class="card"><b>Dispositivos suscritos</b><div id="pciPushCount" style="font-size:26px;color:var(--gold)">—</div><label class="tag" for="pciPushTitle">Título</label><input class="field" id="pciPushTitle" maxlength="100" placeholder="Nuevo aviso de la plataforma"><label class="tag" for="pciPushBody">Mensaje</label><textarea class="field" id="pciPushBody" maxlength="300" rows="4" placeholder="Escribe el comunicado…"></textarea><label class="tag" for="pciPushUrl">Enlace al abrir</label><input class="field" id="pciPushUrl" maxlength="500" value="./"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="pciPushSendButton" onclick="pciPushSend()">Enviar a suscritos</button><button class="btn secondary" onclick="pciPushPreview()">Vista previa</button></div><p id="pciPushStatus" class="tiny" role="status">No se enviará nada hasta que confirmes.</p></div>';
+  pciPushRefresh();return;
+ }
  if(tab==="security"){
   panel.innerHTML='<h3>Seguridad y protección</h3><p>Las operaciones de administración se validan en funciones protegidas de Supabase. No se almacenan contraseñas ni claves secretas en esta página.</p><ul><li>Los usuarios no pueden modificar sus propios permisos administrativos.</li><li>Las cuentas administrativas están protegidas contra eliminación.</li><li>Bloqueos, suspensiones y expulsiones se aplican desde el servidor.</li><li>Las acciones administrativas quedan registradas.</li></ul>';return;
  }
