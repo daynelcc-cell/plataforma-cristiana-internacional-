@@ -17,7 +17,8 @@ self.addEventListener("notificationclick",event=>{
   return clients.openWindow(target.href);
  }));
 });
-\nself.addEventListener("fetch",event=>{
+
+self.addEventListener("fetch",event=>{
  const request=event.request;
  if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin)return;
  if(request.mode==="navigate"){
